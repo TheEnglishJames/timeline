@@ -15,7 +15,7 @@ from fetch_playlist import FIELDS
 
 ROOT = Path(__file__).resolve().parent.parent
 MB = "https://musicbrainz.org/ws/2"
-HEADERS = {"User-Agent": "TimelineCardGen/0.1 ( private-noncommercial )"}
+HEADERS = {"User-Agent": "YearDropCardGen/0.1 ( private-noncommercial )"}
 _last = 0.0
 
 

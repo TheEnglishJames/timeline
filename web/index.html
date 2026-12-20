@@ -1,36 +1,29 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Timeline</title>
-<link rel="stylesheet" href="style.css"></head><body>
-<h1>Timeline</h1><p id="err"></p>
-<button id="login">Log in with Spotify</button>
-<div id="main" class="hidden">
- <div id="setup" class="hidden">
-  <select id="deck"></select>
-  <input id="file" type="file" accept=".json,application/json">
-  <div id="teams"></div>
-  <button id="addteam" class="sec">Add team</button>
-  <label>Cards to win <input id="win" type="number" min="3" max="30" value="10"></label>
-  <label class="chk"><input id="bonus" type="checkbox"> Bonus guess (artist + title = token)</label>
-  <button id="start">Start game</button>
- </div>
- <div id="game" class="hidden">
-  <div id="scores"></div>
-  <div id="cur"></div>
-  <button id="audio">Tap to start audio</button>
-  <button id="scan">Scan</button><button id="draw">Draw</button>
-  <video id="video" class="hidden" playsinline muted></video>
-  <p id="warn"></p>
-  <button id="again" class="hidden">Play again</button>
-  <button id="pause" class="sec hidden">Pause</button>
-  <div id="tl"></div>
-  <button id="reveal" class="hidden">Reveal</button>
-  <button id="skip" class="sec hidden">Skip song (1 token)</button>
-  <div id="info"></div>
-  <div id="bon" class="hidden"><button id="ba" class="sec">Artist &#10003;</button> <button id="bt" class="sec">Title &#10003;</button></div>
-  <button id="next" class="hidden">Next team</button>
-  <button id="newgame" class="sec">New game</button>
- </div>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15131F"><title>Year Drop</title>
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body>
+<div id="loginv" class="scr center">
+ <img src="icon.svg" alt="" class="biglogo">
+ <h1 class="bb logo">Year Drop</h1>
+ <p class="muted">Hear it. Drop it on your line.</p>
+ <button id="login" class="btn" style="width:100%">Log in with Spotify</button>
+ <p class="muted">Only the host logs in. Spotify Premium needed.</p>
 </div>
+<div id="setup" class="scr hidden">
+ <div class="top"><svg class="pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C6 1 1 6 1 12c0 8 11 17 11 17s11-9 11-17C23 6 18 1 12 1z" fill="#FF6B5B"/><circle cx="12" cy="12" r="4" fill="#15131F"/></svg>
+  <span class="bb" style="font-size:28px">Year Drop</span><span class="muted r">Logged in · Spotify</span></div>
+ <label class="fl">Deck<select id="deck"></select></label>
+ <label class="muted file">Or load a deck file<input id="file" type="file" accept=".json,application/json"></label>
+ <div class="bb h2">Teams</div>
+ <div id="teams" class="col"></div>
+ <button id="addteam" class="addt"></button>
+ <div class="bb h2">Rules</div>
+ <div class="box"><span class="grow">Cards to win</span><button class="sq" id="winm" aria-label="Fewer">−</button><span id="win" class="bb num">10</span><button class="sq" id="winp" aria-label="More">+</button></div>
+ <label class="box"><span class="grow">Exact-year bonus<small>Exact year = token. A token skips a song.</small></span><input id="bonus" type="checkbox"></label>
+ <button id="start" class="btn" style="margin-top:auto">Start game</button>
+</div>
+<div id="game" class="scr hidden"></div>
+<div id="scanv" class="hidden"><video id="video" playsinline muted></video><p class="muted">Point the camera at a card's QR code</p><button id="stopscan" class="btn sec">Cancel</button></div>
+<p id="err" role="alert"></p>
 <script src="vendor/jsQR.js"></script>
 <script src="https://sdk.scdn.co/spotify-player.js"></script>
 <script type="module" src="app.js"></script></body></html>

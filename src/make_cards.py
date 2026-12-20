@@ -1,6 +1,7 @@
-"""Build duplex-aligned card PDF (A4, 3x3 cards of 63x88 mm) from songs.csv."""
+"""Year Drop: build duplex-aligned card PDF (A4, 3x3 cards of 63x88 mm) from songs.csv."""
 import argparse, csv, json, os, sys
 import qrcode
+from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.utils import simpleSplit
@@ -13,6 +14,18 @@ CW, CH = 63 * mm, 88 * mm
 COLS = ROWS = 3
 X0, Y0 = (PW - COLS * CW) / 2, (PH - ROWS * CH) / 2
 QR = 45 * mm
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "fonts")
+# Darker "print" shades of the app's decade colours; the bright screen shades fade on white paper.
+PRINT = {1950: "#5C7A1E", 1960: "#B35A0E", 1970: "#7E5531", 1980: "#B81F6A",
+         1990: "#1F5BC4", 2000: "#0E7C72", 2010: "#6534D9", 2020: "#A86F00"}
+INK, CORAL = HexColor("#15131F"), HexColor("#FF6B5B")
+
+
+def decade_color(year):
+    return HexColor(PRINT.get(year // 10 * 10, "#4A4560"))
+
+
+assert decade_color(2014).hexval() == HexColor("#6534D9").hexval() and decade_color(1931).hexval() == HexColor("#4A4560").hexval()
 
 
 def back_xy(x, y, page_w, page_h, card_w, card_h, flip="long"):
@@ -59,6 +72,23 @@ def draw_front(p, x, y, track_id):
         for j, v in enumerate(row):
             if v:
                 p.rect(ox + j * s, oy + (len(m) - 1 - i) * s, s, s, stroke=0, fill=1)
+    marker(p, x + CW - 6 * mm, y + 4 * mm, 4 * mm)
+
+
+def marker(p, tx, ty, w):
+    """Year Drop map pin, tip at (tx, ty), w wide."""
+    r = w / 2
+    cx, cy = tx, ty + w * 1.25 - r
+    p.setFillColor(CORAL)
+    path = p.beginPath()
+    path.moveTo(tx, ty)
+    path.lineTo(cx - r * 0.8, cy - r * 0.6)
+    path.lineTo(cx + r * 0.8, cy - r * 0.6)
+    path.close()
+    p.drawPath(path, stroke=0, fill=1)
+    p.circle(cx, cy, r, stroke=0, fill=1)
+    p.setFillColorRGB(1, 1, 1)
+    p.circle(cx, cy, r * 0.35, stroke=0, fill=1)
 
 
 def fit(text, font, size, maxw, maxh, minsize=7):
@@ -73,19 +103,25 @@ def draw_back(p, x, y, s):
     p.setLineWidth(0.25)
     p.setStrokeColorRGB(0.6, 0.6, 0.6)
     p.rect(x, y, CW, CH)
-    p.setFillColorRGB(0, 0, 0)
+    c = decade_color(s["year"])
+    p.setFillColor(c)
+    p.rect(x, y + CH - 6 * mm, CW, 6 * mm, stroke=0, fill=1)  # decade bar
     w = CW - 10 * mm
     cx = x + CW / 2
-    p.setFont("Arial-Bold", 40)
-    p.drawCentredString(cx, y + CH * 0.55, str(s["year"]))
-    top = y + CH * 0.45
-    for text, font, start, maxh in ((s["artist"], "Arial", 12, 16 * mm), (s["title"], "Arial", 14, 22 * mm)):
+    year, size = str(s["year"]), 86
+    while pdfmetrics.stringWidth(year, "BebasNeue", size) > w:
+        size -= 2
+    p.setFont("BebasNeue", size)
+    p.drawCentredString(cx, y + CH * 0.5, year)
+    p.setFillColor(INK)
+    top = y + CH * 0.5 - 3 * mm
+    for text, font, start, maxh in ((s["artist"], "Arial-Bold", 12, 16 * mm), (s["title"], "Arial", 11, 20 * mm)):
         lines, size = fit(text, font, start, w, maxh)
         p.setFont(font, size)
         for ln in lines:
             top -= size * 1.15
             p.drawCentredString(cx, top, ln)
-        top -= 4 * mm
+        top -= 3 * mm
 
 
 def ruler(p):
@@ -130,7 +166,7 @@ def read_songs(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate duplex-aligned card PDF (A4, 3x3, 63x88 mm).")
+    ap = argparse.ArgumentParser(description="Year Drop: generate duplex-aligned card PDF (A4, 3x3, 63x88 mm).")
     ap.add_argument("--csv", default="data/songs.csv", help="input songs CSV")
     ap.add_argument("--out", default="out/cards.pdf", help="output PDF")
     ap.add_argument("--flip", choices=["long", "short"], default="long", help="duplex flip edge")
@@ -143,6 +179,7 @@ def main():
         return selftest()
     pdfmetrics.registerFont(TTFont("Arial", "C:/Windows/Fonts/arial.ttf"))
     pdfmetrics.registerFont(TTFont("Arial-Bold", "C:/Windows/Fonts/arialbd.ttf"))
+    pdfmetrics.registerFont(TTFont("BebasNeue", os.path.join(FONT_DIR, "BebasNeue-Regular.ttf")))
     os.makedirs("out", exist_ok=True)
     dx, dy = a.back_offset_x * mm, a.back_offset_y * mm
 
@@ -163,6 +200,7 @@ def main():
     songs = read_songs(a.csv)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     p = canvas.Canvas(a.out, pagesize=A4)
+    p.setTitle("Year Drop cards")
     for n in range(0, len(songs), 9):
         chunk = list(zip(cards(), songs[n:n + 9]))
         crop_marks(p)
