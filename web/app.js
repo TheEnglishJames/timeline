@@ -1,7 +1,8 @@
 import { CLIENT_ID } from "./config.js";
 import { setupDeckPicker, keepAwake } from "./common.js";
 const $ = id => document.getElementById(id);
-const REDIRECT = location.origin + location.pathname;
+// Spotify needs an exact match: always send the folder URL, never ".../index.html".
+const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
 const SCOPE = "streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state";
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const err = m => { $("err").textContent = m || ""; };
