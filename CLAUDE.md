@@ -27,20 +27,23 @@ Private, non-commercial music party game for friends. Never use the name, logo o
 - Spotify editorial playlists are blocked; use user-owned playlists.
 - Whether Client Credentials can read playlist items must be tested; on 403 stop and ask (fallback: PKCE loopback `http://127.0.0.1:8888/callback`).
 
-## Status (2026-12-20)
+## Status (2026-12-20, end of design session)
 - Phase 1 done: `python src/run.py <playlist-url>` -> `data/songs.csv`, `out/cards.pdf`, `out/alignment_test.pdf` (`make_cards.py --test`), `out/deck.json` (incl. `qr` SVG path + `qr_size` for device A). Client Credentials works for user-owned playlists.
 - Phase 2 done: `src/fix_years.py` (ISRC lookup, then search; retries MusicBrainz 503s up to 5x; CSV is the cache, `--refresh`). Test playlist: 140 songs, 18 years changed, 7 flagged `year_diff`, overrides.csv still empty.
 - Phase 3 step 1 + 2 built and live; Year Drop design applied 2026-12-20 (screens checked as headless screenshots only); user reports "seems to work" (not yet fully tested on Android + iOS).
 - Hosting: public repo `TheEnglishJames/timeline`, GitHub Pages from `main` root (no Actions: gh token lacks `workflow` scope). App: `https://theenglishjames.github.io/timeline/web/`, device A: `.../web/deck.html`.
 - Spotify redirect URIs registered: `https://theenglishjames.github.io/timeline/web/`, `http://127.0.0.1:5173/`, `http://127.0.0.1:8888/callback`. App sends folder URL (strips `index.html`).
 - Updating the web deck: run pipeline, then `cp out/deck.json web/decks/default.json` (more decks: add file + list it in `web/decks/decks.json`), commit, push.
+- After a push, Pages may not rebuild on its own: `gh api -X POST repos/TheEnglishJames/timeline/pages/builds`.
+- Visual check without a phone: headless Chrome screenshots work only inside a 390 px iframe (Windows min window width ~500 px); headless Chrome cannot render PDFs.
 - Local test: `python -m http.server 5173 --bind 127.0.0.1 --directory web`.
 - Web tests: `node web/game.test.mjs`. Python self-checks are module-level asserts; `python src/make_cards.py --selftest`.
 
 ## Open items
-- Real-device test on Android and iOS: scan (jsQR fallback on iOS), audio start tap, lock-screen masking, resume mid-turn, 8-team layout, Skip token flow.
+- Real-device test on Android and iOS of the new Year Drop design (metro line with many cards, year picker, route map): scan (jsQR fallback on iOS), audio start tap, lock-screen masking, resume mid-turn, 8-team layout, Skip token flow.
 - Review the 7 flagged songs; add corrections to `data/overrides.csv`.
-- Print `out/alignment_test.pdf` duplex and set `--back-offset-x/-y` if needed; check QR scan from printed cards.
+- Look over the new card design in `out/cards.pdf` (decade bar, Bebas year, front marker). Print `out/alignment_test.pdf` duplex and set `--back-offset-x/-y` if needed; check QR scan from printed cards.
+- Old saved games (before the design) resume without team symbols; harmless.
 - Decide: should "New game" reset the deck's played list (currently it doesn't; localStorage `played:<deck>`).
 
 ## Working rules
