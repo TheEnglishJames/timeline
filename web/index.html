@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Timeline</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<h1>Timeline</h1><p id="err"></p>
+<button id="login">Log in with Spotify</button>
+<div id="main" class="hidden">
+ <select id="deck"></select>
+ <input id="file" type="file" accept=".json,application/json">
+ <button id="audio">Tap to start audio</button>
+ <button id="scan">Scan</button><button id="draw">Draw</button>
+ <video id="video" class="hidden" playsinline muted></video>
+ <p id="warn"></p>
+ <button id="pause" class="sec hidden">Pause</button>
+ <button id="reveal" class="sec hidden">Reveal</button>
+ <div id="info"></div>
+</div>
+<script src="vendor/jsQR.js"></script>
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+<script type="module" src="app.js"></script></body></html>

@@ -1,0 +1,9 @@
+body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:12px;text-align:center}
+button,select,input{font-size:1.3rem;padding:16px;margin:6px 0;width:100%;box-sizing:border-box;border-radius:12px;border:0}
+button{background:#1db954;color:#000;font-weight:bold}
+button.sec{background:#333;color:#eee}
+.hidden{display:none}
+#err{color:#ff6b6b}#warn{color:#ffd166}
+#year{font-size:6rem;font-weight:bold;margin:8px 0}
+video{width:100%;max-height:50vh;border-radius:12px}
+#qr svg{width:90vw;max-width:70vh;background:#fff;padding:10px}
