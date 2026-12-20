@@ -1,5 +1,6 @@
 import { CLIENT_ID } from "./config.js";
 import { setupDeckPicker, keepAwake } from "./common.js";
+import * as G from "./game.js";
 const $ = id => document.getElementById(id);
 // Spotify needs an exact match: always send the folder URL, never ".../index.html".
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
@@ -40,7 +41,8 @@ async function api(path, opt = {}) {
 }
 
 // --- deck / played ---
-let deck = [], deckName = "", current = null;
+let deck = [], deckName = "", g = null, needsPlay = false;
+let setupTeams = [{ name: "Team 1", members: "" }, { name: "Team 2", members: "" }];
 const playedKey = () => "played:" + deckName;
 const played = () => JSON.parse(localStorage.getItem(playedKey()) || "[]");
 
@@ -70,35 +72,89 @@ function parseId(t) {
   const m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]{22})/.exec(t) || /spotify:track:([A-Za-z0-9]{22})/.exec(t);
   return m && m[1];
 }
-async function play(id) {
+async function play(id, replay) {
   err(""); $("info").innerHTML = ""; $("warn").textContent = "";
   if (!deviceId) return err("Tap 'Tap to start audio' first.");
-  if (played().includes(id) && !confirm("Already played in this deck. Play anyway?")) return;
-  $("warn").textContent = played().includes(id) ? "Warning: already played" : "";
+  if (!replay && played().includes(id) && !confirm("Already played in this deck. Play anyway?")) return;
+  $("warn").textContent = !replay && played().includes(id) ? "Warning: already played" : "";
   try {
     await api("/me/player/play?device_id=" + deviceId, { method: "PUT", body: JSON.stringify({ uris: ["spotify:track:" + id] }) });
   } catch (e) { return err(e.message); }
-  current = id; hideMeta();
+  hideMeta(); needsPlay = false; g.song = id; g.gap = null; save();
   const p = played(); if (!p.includes(id)) { p.push(id); localStorage.setItem(playedKey(), JSON.stringify(p)); }
-  $("pause").classList.remove("hidden"); $("reveal").classList.remove("hidden");
+  render();
 }
-$("draw").onclick = () => {
+function draw() {
   const left = deck.filter(c => !played().includes(c.id));
   if (!left.length) return err("All cards in this deck were played.");
   play(left[Math.floor(Math.random() * left.length)].id);
-};
+}
+$("draw").onclick = draw;
 $("pause").onclick = () => player.togglePlay();
 $("reveal").onclick = async () => {
-  if (!current) return;
-  const c = deck.find(x => x.id === current);
-  if (c) return show(c.year, c.artist, c.title, "");
-  try { const t = await api("/tracks/" + current); show(t.album.release_date.slice(0, 4), t.artists.map(a => a.name).join(", "), t.name, "not verified"); }
-  catch (e) { err(e.message); }
+  if (!g?.song) return;
+  if (g.gap == null) return err("Tap a gap in the timeline first.");
+  const id = g.song, c = deck.find(x => x.id === id);
+  try {
+    let info = c && { ...c, note: "" };
+    if (!info) { const t = await api("/tracks/" + id); info = { id, year: t.album.release_date.slice(0, 4), artist: t.artists.map(a => a.name).join(", "), title: t.name, note: "not verified" }; }
+    err(""); G.reveal(g, info); save(); render();
+  } catch (e) { err(e.message); }
 };
-const esc = s => String(s).replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
-function show(y, a, t, note) {
-  $("info").innerHTML = `<div id="year">${esc(y)}</div><div>${esc(a)}</div><div>${esc(t)}</div><div id="warn">${note}</div>`;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+// --- game ---
+const save = () => localStorage.setItem("game", JSON.stringify(g));
+const show = (id, v) => $(id).classList.toggle("hidden", !v);
+function render() {
+  show("setup", !g); show("game", !!g);
+  if (!g) return renderSetup();
+  const t = g.teams[g.cur], turn = g.phase === "turn", res = g.phase === "result", won = g.phase === "won";
+  $("scores").innerHTML = g.teams.map((x, i) => `<span class="${i === g.cur ? "on" : ""}">${esc(x.name)}: ${x.cards.length}${g.bonus ? " · " + x.tokens + " tok" : ""}</span>`).join("");
+  $("cur").textContent = won ? "\u{1F3C6} " + G.standings(g)[0].name + " wins!" : t.name;
+  $("tl").innerHTML = won ? G.standings(g).map(x => `<div class="card">${esc(x.name)}: ${x.cards.length} cards</div>`).join("") : tlHtml(t, turn && g.song);
+  show("scan", turn && !g.song); show("draw", turn && !g.song);
+  show("again", turn && !!g.song && needsPlay);
+  show("pause", turn && !!g.song && !needsPlay); show("reveal", turn && !!g.song);
+  show("skip", turn && !!g.song && g.bonus && t.tokens > 0);
+  show("bon", res && g.bonus); show("next", res);
+  $("ba").classList.toggle("on", !!g.result?.a); $("bt").classList.toggle("on", !!g.result?.t);
+  $("info").innerHTML = res ? `<div id="year" class="${g.result.ok ? "good" : "bad"}">${g.result.ok ? "\u2713" : "\u2717"} ${g.result.year}</div><div>${esc(g.result.artist)}</div><div>${esc(g.result.title)}</div><div id="warn">${esc(g.result.note)}</div>` : "";
+  $("next").textContent = res && G.hasWon(g) ? "Finish game" : "Next team";
 }
+function tlHtml(t, gaps) {
+  const gap = i => gaps ? `<button class="gap${g.gap === i ? " sel" : ""}" data-gap="${i}">${g.gap === i ? "\u2714 Placed here" : "Place here"}</button>` : "";
+  return gap(0) + t.cards.map((c, i) => `<div class="card"><b>${c.year}</b> · ${esc(c.title)}</div>` + gap(i + 1)).join("");
+}
+$("tl").onclick = e => { const b = e.target.closest("[data-gap]"); if (b && g?.song) { g.gap = +b.dataset.gap; save(); render(); } };
+$("again").onclick = () => play(g.song, true);
+$("skip").onclick = () => { if (G.skip(g)) { save(); render(); draw(); } };
+$("ba").onclick = () => { G.setBonus(g, !g.result.a, g.result.t); save(); render(); };
+$("bt").onclick = () => { G.setBonus(g, g.result.a, !g.result.t); save(); render(); };
+$("next").onclick = () => { G.next(g); save(); render(); };
+$("newgame").onclick = () => {
+  if (!confirm("Start a new game? The current game will be lost.")) return;
+  g = null; localStorage.removeItem("game"); render();
+};
+function renderSetup() {
+  $("teams").innerHTML = setupTeams.map((t, i) => `<div class="team"><input data-n="${i}" value="${esc(t.name)}" placeholder="Team name"><input data-m="${i}" value="${esc(t.members)}" placeholder="Members (optional)">${setupTeams.length > 2 ? `<button class="sec" data-r="${i}">Remove</button>` : ""}</div>`).join("");
+  show("addteam", setupTeams.length < 8);
+}
+$("teams").oninput = e => { const d = e.target.dataset; if (d.n != null) setupTeams[d.n].name = e.target.value; if (d.m != null) setupTeams[d.m].members = e.target.value; };
+$("teams").onclick = e => { const r = e.target.dataset.r; if (r != null) { setupTeams.splice(r, 1); renderSetup(); } };
+$("addteam").onclick = () => { setupTeams.push({ name: "Team " + (setupTeams.length + 1), members: "" }); renderSetup(); };
+$("start").onclick = () => {
+  const win = +$("win").value;
+  if (!(win >= 3 && win <= 30)) return err("Cards to win must be 3-30.");
+  if (setupTeams.some(t => !t.name.trim())) return err("Every team needs a name.");
+  if (!deck.length) return err("Deck is empty.");
+  err("");
+  const r = G.newGame(setupTeams.map(t => ({ name: t.name.trim(), members: t.members })), win, $("bonus").checked, deckName, deck, played());
+  const p = played(); r.dealt.forEach(id => p.includes(id) || p.push(id));
+  localStorage.setItem(playedKey(), JSON.stringify(p));
+  try { localStorage.setItem("gamedeck", JSON.stringify(deck)); } catch {}
+  g = r.state; needsPlay = false; save(); render();
+};
 
 // --- scan ---
 let stream, scanning = false;
@@ -142,5 +198,10 @@ $("scan").onclick = () => scanning ? stopScan() : scan();
   if (!localStorage.getItem("token")) return;
   $("login").classList.add("hidden"); $("main").classList.remove("hidden");
   await setupDeckPicker($("deck"), $("file"), (n, d) => { deckName = n; deck = d; });
+  try { // resume: the saved game's own deck copy wins over the picker
+    g = JSON.parse(localStorage.getItem("game"));
+    if (g) { deckName = g.deckName; deck = JSON.parse(localStorage.getItem("gamedeck")) || deck; needsPlay = !!g.song; }
+  } catch { g = null; }
+  render();
   keepAwake(); initPlayer();
 })();
