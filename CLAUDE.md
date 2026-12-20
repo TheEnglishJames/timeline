@@ -20,6 +20,23 @@ Private, non-commercial music party game for friends. Never use the name, logo o
 - Spotify editorial playlists are blocked; use user-owned playlists.
 - Whether Client Credentials can read playlist items must be tested; on 403 stop and ask (fallback: PKCE loopback `http://127.0.0.1:8888/callback`).
 
+## Status (2026-12-20)
+- Phase 1 done: `python src/run.py <playlist-url>` -> `data/songs.csv`, `out/cards.pdf`, `out/alignment_test.pdf` (`make_cards.py --test`), `out/deck.json` (incl. `qr` SVG path + `qr_size` for device A). Client Credentials works for user-owned playlists.
+- Phase 2 done: `src/fix_years.py` (ISRC lookup, then search; retries MusicBrainz 503s up to 5x; CSV is the cache, `--refresh`). Test playlist: 140 songs, 18 years changed, 7 flagged `year_diff`, overrides.csv still empty.
+- Phase 3 step 1 + 2 built and live; user reports "seems to work" (not yet fully tested on Android + iOS).
+- Hosting: public repo `TheEnglishJames/timeline`, GitHub Pages from `main` root (no Actions: gh token lacks `workflow` scope). App: `https://theenglishjames.github.io/timeline/web/`, device A: `.../web/deck.html`.
+- Spotify redirect URIs registered: `https://theenglishjames.github.io/timeline/web/`, `http://127.0.0.1:5173/`, `http://127.0.0.1:8888/callback`. App sends folder URL (strips `index.html`).
+- Updating the web deck: run pipeline, then `cp out/deck.json web/decks/default.json` (more decks: add file + list it in `web/decks/decks.json`), commit, push.
+- Local test: `python -m http.server 5173 --bind 127.0.0.1 --directory web`.
+- Web tests: `node web/game.test.mjs`. Python self-checks are module-level asserts; `python src/make_cards.py --selftest`.
+
+## Open items
+- Real-device test on Android and iOS: scan (jsQR fallback on iOS), audio start tap, lock-screen masking, resume mid-turn, 8-team layout, Skip token flow.
+- Review the 7 flagged songs; add corrections to `data/overrides.csv`.
+- Print `out/alignment_test.pdf` duplex and set `--back-offset-x/-y` if needed; check QR scan from printed cards.
+- Decide: should "New game" reset the deck's played list (currently it doesn't; localStorage `played:<deck>`).
+- Reveal doesn't handle a track whose Spotify `release_date` is empty (not-in-deck path).
+
 ## Working rules
 - Python 3, deps only: requests, qrcode[pil], reportlab. Ask before adding others (jsQR approved for phase 3).
 - Secrets in `.env` (never committed). Scripts small, CLI with `--help`; `python src/run.py <playlist-url>` runs everything.
