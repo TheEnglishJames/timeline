@@ -214,3 +214,7 @@ select{height:48px;border-radius:12px;background:var(--surface);color:var(--chal
 .srec .bb{font-size:28px;width:56px;flex:none}.srec .tt{flex:1}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ring{opacity:.25}.beam,.jackpot i{display:none}}
+.imp{display:flex;flex-direction:column;gap:8px}.imp summary{cursor:pointer;text-decoration:underline;margin:4px 0}
+.imp .box input:not([type=number]){flex:1;min-width:0;background:transparent;border:0;color:var(--chalk);font:inherit;padding:8px 0}
+.imp .box input[type=number]{width:76px;background:var(--night);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font:inherit;padding:8px;flex:none}
+.imp small{display:block;color:var(--muted);font-size:12px}

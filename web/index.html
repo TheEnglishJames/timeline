@@ -15,6 +15,11 @@
   <span class="bb" style="font-size:28px">Year Drop</span><span class="muted r">Logged in · Spotify</span></div>
  <label class="fl">Deck<select id="deck"></select></label>
  <label class="muted file">Or load a deck file<input id="file" type="file" accept=".json,application/json"></label>
+ <details class="imp"><summary class="muted">Import a Spotify playlist</summary>
+  <div class="box"><input id="pl" placeholder="Paste playlist link" aria-label="Spotify playlist link"><button id="plgo" class="btn" style="height:44px">Import</button></div>
+  <p id="plst" class="muted"></p><button id="plskip" class="btn sec hidden">Skip year check</button>
+  <div id="plrev" class="col"></div>
+ </details>
  <div class="bb h2">Teams</div>
  <div id="teams" class="col"></div>
  <button id="addteam" class="addt"></button>

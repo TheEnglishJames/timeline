@@ -1,11 +1,12 @@
 import { CLIENT_ID } from "./config.js";
 import { setupDeckPicker, keepAwake } from "./common.js";
+import { setupImport } from "./import.js";
 import * as G from "./game.js";
 import * as S from "./show.js";
 const $ = id => document.getElementById(id);
 // Spotify needs an exact match: always send the folder URL, never ".../index.html".
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
-const SCOPE = "streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state";
+const SCOPE = "streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state playlist-read-private playlist-read-collaborative";
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const err = m => { $("err").textContent = m || ""; };
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -442,7 +443,8 @@ const fits = s => Array.isArray(s?.teams) && s.teams.length > 1 && s.teams[s.cur
   $("login").onclick = login;
   if (!localStorage.getItem("token")) return;
   show("loginv", false);
-  await setupDeckPicker($("deck"), $("file"), (n, d) => { deckName = n; deck = d; });
+  const reload = await setupDeckPicker($("deck"), $("file"), (n, d) => { deckName = n; deck = d; });
+  setupImport(api, reload);
   try { // resume: the saved game's own deck copy wins over the picker
     const s = JSON.parse(localStorage.getItem("game")), d = JSON.parse(localStorage.getItem("gamedeck"));
     if (fits(s) && Array.isArray(d) && d.length) { g = s; deckName = g.deckName; deck = d; needsPlay = !!g.song; }
