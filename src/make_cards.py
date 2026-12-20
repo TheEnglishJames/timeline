@@ -120,7 +120,7 @@ def read_songs(path):
             if not year:
                 year, warned = (row.get("spotify_year") or "").strip(), True
             songs.append({"id": row["track_id"], "year": int(year[:4]), "artist": row["artists"], "title": row["title"]})
-            if (row.get("flag") or "").strip():
+            if (row.get("flag") or "").strip() not in ("", "override"):
                 flagged.append(row["title"])
     if warned:
         print("warning: final_year missing/empty in some rows, used spotify_year (phase 2 not run yet)")
