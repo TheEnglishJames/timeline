@@ -212,21 +212,14 @@ def main():
             draw_back(p, *back_pos(x, y), s)
         p.showPage()
     p.save()
-    with open("out/deck.json", "w", encoding="utf-8") as f:
-        json.dump([{**s, **qr_path(s["id"])} for s in songs], f, ensure_ascii=False, indent=1)
+    write_deck(songs)
     print(f"wrote {a.out} ({len(songs)} cards)")
 
 
-def qr_path(track_id):
-    """SVG path data for web/deck.html (device A draws QRs without a JS encoder)."""
-    q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=0)
-    q.add_data(f"https://open.spotify.com/track/{track_id}")
-    m = q.get_matrix()
-    d = "".join(f"M{x} {y}h1v1h-1z" for y, row in enumerate(m) for x, on in enumerate(row) if on)
-    return {"qr": d, "qr_size": len(m)}
-
-
-assert qr_path("4cOdK2wGLETKBW3PvgPWqT")["qr"].startswith("M0 0h1v1h-1z")  # finder pattern corner
+def write_deck(songs, path="out/deck.json"):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(songs, f, ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":
     sys.exit(main())

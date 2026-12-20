@@ -1,6 +1,7 @@
 import { CLIENT_ID } from "./config.js";
 import { setupDeckPicker, keepAwake } from "./common.js";
 import * as G from "./game.js";
+import * as S from "./show.js";
 const $ = id => document.getElementById(id);
 // Spotify needs an exact match: always send the folder URL, never ".../index.html".
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
@@ -50,21 +51,25 @@ const PLAY = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"
 const XSVG = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const OK = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#3DDC97"/><path d="M8 14.5l4 4 8-9" stroke="#0B2A22" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const BAD = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#FF4D6D"/><path d="M9.5 9.5l9 9M18.5 9.5l-9 9" stroke="#2A0710" stroke-width="3" stroke-linecap="round"/></svg>';
+const SPK = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>';
+const SND = on => SPK + (on ? '<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' : '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 const tn = t => `${t.sym || ""} ${esc(t.name)}`.trim();
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const NOW = new Date().getFullYear();
 
-// --- deck / played ---
+// --- state ---
 let deck = [], deckName = "", g = null, needsPlay = false;
 let setupTeams = [{ name: "Team 1", sym: "●", members: "" }, { name: "Team 2", sym: "▲", members: "" }], winVal = 10;
-let warn = "", placing = false, paused = false;
+let placing = false, paused = false, intro = false, busy = false, cap = ""; // cap = the host's current line
 const playedKey = () => "played:" + deckName;
 const played = () => JSON.parse(localStorage.getItem(playedKey()) || "[]");
+const markPlayed = id => { const p = played(); if (!p.includes(id)) { p.push(id); localStorage.setItem(playedKey(), JSON.stringify(p)); } };
 
 // --- player ---
 let player, deviceId, ready;
 const hideMeta = () => { if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: "Year Drop", artist: "?" }); };
+S.hook.duck = on => { try { player?.setVolume(on ? .15 : .8)?.catch?.(() => {}); } catch {} };
 function initPlayer() {
   ready = new Promise(res => {
     const make = () => {
@@ -73,7 +78,8 @@ function initPlayer() {
       player.addListener("player_state_changed", s => {
         hideMeta(); if (!s) return;
         paused = s.paused;
-        const pp = document.getElementById("pp"); // patch in place: a full render would replay animations
+        $("game").classList.toggle("paused", paused); // patch in place: a full render would replay animations
+        const pp = $("pp");
         if (pp) { pp.innerHTML = paused ? PLAY : PAUSE; pp.setAttribute("aria-label", paused ? "Resume" : "Pause"); }
       });
       player.addListener("account_error", () => err("Premium account required."));
@@ -88,34 +94,30 @@ async function startAudio() {
   try { player.activateElement(); if (!await player.connect()) return err("Could not connect player."); await ready; render(); }
   catch (e) { err(e.message); }
 }
-
-function parseId(t) {
-  const m = /open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]{22})/.exec(t) || /spotify:track:([A-Za-z0-9]{22})/.exec(t);
-  return m && m[1];
-}
 async function play(id, replay) {
   err("");
   if (!deviceId) return err("Tap 'Tap to start audio' first.");
-  const was = played().includes(id);
-  if (!replay && was && !confirm("Already played in this deck. Play anyway?")) return;
   try {
     await api("/me/player/play?device_id=" + deviceId, { method: "PUT", body: JSON.stringify({ uris: ["spotify:track:" + id] }) });
   } catch (e) { return err(e.message); }
   hideMeta(); needsPlay = false;
-  if (!replay) { warn = was ? "Already played in this deck" : ""; g.song = id; g.gap = null; g.guess = null; placing = false; }
-  save();
-  const p = played(); if (!p.includes(id)) { p.push(id); localStorage.setItem(playedKey(), JSON.stringify(p)); }
-  render();
+  if (!replay) { g.song = id; g.gap = null; g.guess = null; placing = false; cap = S.say("playing"); }
+  save(); markPlayed(id); render();
 }
 function draw() {
   const left = deck.filter(c => !played().includes(c.id));
   if (!left.length) return err("All cards in this deck were played.");
-  play(left[Math.floor(Math.random() * left.length)].id);
+  return play(left[Math.floor(Math.random() * left.length)].id);
 }
 async function doReveal() {
-  if (!g?.song) return;
-  if (g.gap == null) return err("Tap a gap on your line first.");
+  if (!g?.song || busy) return;
+  if (g.gap == null) return err("Drop the card on your line first.");
   const id = g.song, c = deck.find(x => x.id === id);
+  busy = true; cap = S.say("pre");
+  const roll = document.createElement("div"); roll.className = "rollv";
+  roll.innerHTML = `<div class="qcard bb">?</div><div class="bubble"><span class="who2">Johnny Decade</span><span>${esc(cap)}</span></div><span class="bb">Drumroll...</span>`;
+  document.body.append(roll); S.fx("drum");
+  const wait = new Promise(r => setTimeout(r, S.calm ? 800 : 2400));
   try {
     let info = c && { ...c, note: "" };
     if (!info) {
@@ -123,8 +125,19 @@ async function doReveal() {
       if (!year) return err("Spotify has no release year for this song. Skip it or draw another.");
       info = { id, year, artist: t.artists.map(a => a.name).join(", "), title: t.name, note: "Year from Spotify, not verified" };
     }
-    err(""); G.reveal(g, info); placing = false; save(); render();
+    await wait; err("");
+    G.reveal(g, info); placing = false;
+    const t = g.teams[g.cur], r = g.result;
+    t.streak = r.ok ? (t.streak || 0) + 1 : 0; // cosmetic only
+    r.streak = t.streak;
+    r.say = S.say(r.exact ? "jackpot" : !r.ok ? "wrong" : t.streak >= 3 ? "streak" : "correct");
+    save(); roll.remove(); render();
+    S.fx(r.exact ? "coin" : r.ok ? "ding" : "wrong");
+    if (r.ok) setTimeout(S.confetti, 400);
+    else if (!S.calm) setTimeout(() => $("game").querySelector(".rcard.bad")?.remove(), 2600);
+    if (r.exact) S.jackpot();
   } catch (e) { err(e.message); }
+  finally { roll.remove(); busy = false; }
 }
 
 // --- game views ---
@@ -136,18 +149,17 @@ const mid = (cs, i) => { const a = cs[i - 1], b = cs[i]; return a && b ? Math.ro
 
 const head = () => `<div class="top">${PIN}<div class="chips">${g.teams.map((x, i) =>
   `<span class="chip${i === g.cur ? " on" : ""}" title="${esc(x.name)}" aria-label="${esc(x.name)}: ${plural(x.cards.length, "card")}"><span>${x.sym || ""}</span><span class="bb">${x.cards.length}</span>${g.bonus && x.tokens ? `<span>· ${x.tokens}</span>` : ""}</span>`).join("")}</div></div>`;
-const who = (label, t) => `<div class="who"><span class="muted">${label}</span><span class="bb">${tn(t)}</span></div>`;
-const vinyl = rings => `<div class="stage">${rings ? '<div class="ring"></div><div class="ring"></div>' : ""}<div class="vinyl"><span class="bb">?</span></div></div>`;
+const bubble = txt => `<div class="bubble"><span class="who2">Johnny Decade</span><span>${esc(txt)}</span></div>`;
 const audioBtn = '<button class="btn grow" data-act="audio">Tap to start audio</button>';
 
-const idleV = t => `${head()}${who("Your turn", t)}${vinyl(false)}
-  <p class="muted c">${deviceId ? "Scan a card from the deck phone, or draw a random one." : "Start audio on this phone first."}</p>
-  <div class="row2">${deviceId ? '<button class="btn sec" data-act="draw">Draw</button><button class="btn grow" data-act="scan">Scan card</button>' : audioBtn}</div>
+const nextV = t => `${head()}<div class="nextup"><div class="sweep"></div><span class="muted">Next up</span><span class="bb big">${tn(t)}</span>${t.members ? `<span class="muted">${esc(t.members)}</span>` : ""}</div>
+  ${bubble(cap)}
+  <button class="giant" data-act="${deviceId ? "draw" : "audio"}"><span class="bb">${deviceId ? "Spin the record" : "Tap to start audio"}</span></button>
   <button class="btn link" data-act="newgame">New game</button>`;
 
-const playV = t => `${head()}${who("Your turn", t)}${vinyl(!needsPlay)}
-  ${warn ? `<p class="warn c">${esc(warn)}</p>` : ""}
-  <p class="muted c">${needsPlay ? "The game was reloaded. Play the song again." : "Song is playing. Title, artist and year stay hidden, also on the lock screen."}</p>
+const playV = t => `${head()}<div class="air">ON AIR</div>
+  <div class="stage">${needsPlay ? "" : '<div class="ring"></div><div class="ring"></div>'}<div class="vinyl"><span class="bb">?</span></div></div>
+  ${needsPlay ? '<p class="muted c">The game was reloaded. Play the song again.</p>' : `<div class="eq"><i></i><i></i><i></i><i></i><i></i></div>${bubble(cap)}`}
   <div class="row2">${!deviceId ? audioBtn : `${needsPlay ? '<button class="btn sec" data-act="again">Play again</button>'
     : `<button class="btn sec" id="pp" data-act="pause" aria-label="${paused ? "Resume" : "Pause"}">${paused ? PLAY : PAUSE}</button>`}
     <button class="btn grow" data-act="place">Place it on your line</button>`}</div>
@@ -163,17 +175,18 @@ function lineBg(a, b) {
 function metro(t) {
   const cs = t.cards;
   const gap = i => { const sel = g.gap === i;
-    return `<div class="mrow" style="height:${gapH(cs[i - 1], cs[i])}px"><div class="rail"><i style="background:${lineBg(cs[i - 1], cs[i])}"></i>${sel ? PIN : ""}</div>
+    return `<div class="mrow" data-g="${i}" style="height:${gapH(cs[i - 1], cs[i])}px"><div class="rail"><i style="background:${lineBg(cs[i - 1], cs[i])}"></i>${sel ? PIN : ""}</div>
       <button class="drop${sel ? " sel" : ""}" data-gap="${i}">${sel ? "Dropping here" : "Drop here"} · ${span(cs, i)}</button></div>`; };
   return gap(0) + cs.map((c, i) => `<div class="mrow"><div class="rail"><i style="background:${col(c.year)}"></i><b style="border-color:${col(c.year)}">${t.sym || ""}</b></div>
     <span class="bb yr" style="color:${col(c.year)}">${c.year}</span><span class="tt">${esc(c.title)} · ${esc(c.artist)}</span></div>` + gap(i + 1)).join("");
 }
 const placeV = t => {
   const n = typeof g.guess === "number";
-  return `<div class="who"><span class="ptop"><span class="muted">Tap where the song belongs</span><button class="btn link" data-act="unplace">Back</button></span>
+  return `<div class="who"><span class="ptop"><span class="muted">Drag the card onto your line, or tap a gap</span><button class="btn link" data-act="unplace">Back</button></span>
     <span class="bb mid">${tn(t)} · ${plural(t.cards.length, "card")}</span></div>
   <div class="line">${metro(t)}</div>
   <div class="sheet">
+    <div class="dragc"><span class="bb">?</span>Hold and drag me onto the line</div>
     ${g.bonus ? `<div class="pick"><span class="grow"><b>Exact year? (bonus)</b><small>Right on = 1 token</small></span>
       <button class="sq" data-act="ydown" aria-label="Year down"${n ? "" : " disabled"}>−</button>
       <span class="bb yr2" style="color:${n ? col(g.guess) : "#6E6884"}">${n ? g.guess : "—"}</span>
@@ -185,13 +198,14 @@ const placeV = t => {
 
 const srow = (c, cls, color) => `<div class="srow ${cls}" style="color:${color}"><div class="srail"><i style="background:${color}"></i><b></b></div>
   <span class="bb">${c.year}</span><span class="tt">${esc(c.title)}</span></div>`;
+const CRACK = '<svg class="crack" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M52 0L46 22L58 40L44 62L56 80L50 100"/></svg>';
 function resultV(t) {
   const r = g.result, cs = t.cards, c = col(r.year);
   let rows, banner;
   const tok = r.exact ? `Exact year ${r.year} guessed · +1 token` : typeof r.guess === "number" ? `Your year guess: ${r.guess}` : "";
   if (r.ok) {
     rows = cs.map((x, i) => srow(x, i === r.gap ? "new" : "", col(x.year)));
-    banner = `<div class="banner ok">${OK}<span class="grow"><b>Correct! New station on your line</b>${tok ? `<small>${tok}</small>` : ""}</span></div>`;
+    banner = `<div class="banner ok">${OK}<span class="grow"><b>Correct! New station on your line${r.streak >= 3 ? " · " + r.streak + " in a row" : ""}</b>${tok ? `<small>${tok}</small>` : ""}</span></div>`;
   } else {
     let right = 0; while (right < cs.length && !G.okPlace(cs, right, r.year)) right++;
     rows = cs.map((x) => srow(x, "", col(x.year)));
@@ -199,48 +213,71 @@ function resultV(t) {
     banner = `<div class="banner bad">${BAD}<span class="grow"><b>Not this time</b><small>You dropped it ${at(span(cs, r.gap))}. It belonged ${at(span(cs, right))}.${r.exact ? " Exact year: +1 token." : ""}</small></span></div>`;
   }
   const nt = g.teams[(g.cur + 1) % g.teams.length];
-  return `<div class="rcard flip"><div class="bar" style="background:${c}"></div><div class="in">
+  return `<div class="rcard flip${r.ok ? "" : " bad"}"><div class="bar" style="background:${c}"></div><div class="in">
       <span class="bb" style="color:${c}">${r.year}</span><span class="ar">${esc(r.artist)}</span><span class="ti">${esc(r.title)}</span>
-      ${r.note ? `<span class="warn">${esc(r.note)}</span>` : ""}</div></div>
-    ${banner}<div class="srows">${rows.join("")}</div>
+      ${r.note ? `<span class="warn">${esc(r.note)}</span>` : ""}</div>${r.ok ? "" : CRACK}</div>
+    ${r.say ? bubble(r.say) : ""}${banner}<div class="srows">${rows.join("")}</div>
     <div class="foot muted"><span>${tn(t)}</span><span>${cs.length} / ${g.win} cards${g.bonus ? " · " + plural(t.tokens, "token") : ""}</span></div>
     <button class="btn" data-act="next">${G.hasWon(g) ? "Finish game" : "Next team · " + tn(nt)}</button>`;
 }
 
-// End screen: every team's line on one shared year axis.
+// End screen: every team's line on one shared year axis; fireworks first, then the lines draw in.
 function wonV() {
   const st = G.standings(g), w = st[0];
   const ys = g.teams.flatMap(x => x.cards.map(c => c.year)); if (!ys.length) ys.push(NOW);
   const lo = Math.min(...ys), hi = Math.max(...ys), pos = y => 4 + 92 * (hi > lo ? (y - lo) / (hi - lo) : 0.5);
   let ticks = []; for (let d = Math.ceil(lo / 10) * 10; d <= hi; d += 10) ticks.push(d);
   if (!ticks.length) ticks = [...new Set([lo, hi])];
-  const column = (cls, nm, ct, inner, label) => `<div class="tcol ${cls}"${label ? ` role="img" aria-label="${label}"` : ""}><span class="nm">${nm}</span><span class="bb ct">${ct}</span><div class="track">${inner}</div></div>`;
-  const cols = g.teams.map(x => column(x === w ? "win" : "", tn(x), plural(x.cards.length, "card"),
-    x.cards.slice(1).map((b, i) => { const a = x.cards[i]; return `<i style="top:${pos(a.year)}%;height:${pos(b.year) - pos(a.year)}%;background:${col(a.year)}"></i>`; }).join("") +
-    x.cards.map(c => `<b style="top:${pos(c.year)}%;border-color:${col(c.year)}"></b>`).join(""),
-    `${esc(x.name)}: ${x.cards.map(c => c.year).join(", ")}`));
-  return `<div class="wtop">${PIN}<span class="muted">Winner</span><span class="bb">${tn(w)}</span></div>
+  const column = (cls, nm, ct, inner, label, i = 0) => `<div class="tcol ${cls}" style="--i:${i}"${label ? ` role="img" aria-label="${label}"` : ""}><span class="nm">${nm}</span><span class="bb ct">${ct}</span><div class="track">${inner}</div></div>`;
+  const cols = g.teams.map((x, i) => column(x === w ? "win" : "", tn(x), plural(x.cards.length, "card"),
+    `<svg class="tl" viewBox="0 0 4 100" preserveAspectRatio="none" aria-hidden="true">${x.cards.slice(1).map((b, k) => { const a = x.cards[k];
+      return `<line x1="2" x2="2" y1="${pos(a.year)}" y2="${pos(b.year)}" stroke="${col(a.year)}" pathLength="1" style="--k:${k}"/>`; }).join("")}</svg>` +
+    x.cards.map((c, k) => `<b style="top:${pos(c.year)}%;border-color:${col(c.year)};--k:${k}"></b>`).join(""),
+    `${esc(x.name)}: ${x.cards.map(c => c.year).join(", ")}`, i));
+  return `<div class="wtop">${PIN}<span class="muted">Winner</span><span class="bb">${tn(w)}</span></div>${bubble(cap)}
     <div class="map">${column("ticks", "", "", ticks.map(d => `<span class="bb" style="top:${pos(d)}%;color:${col(d)}">${d}</span>`).join(""))}${cols.join("")}</div>
     <div class="row2"><button class="btn sec grow" data-act="sameteams">Same teams again</button><button class="btn grow" data-act="newgame">New game</button></div>`;
+}
+
+function curtain() { // opening night: teams are introduced one by one, then the curtain opens
+  const c = document.createElement("div"); c.id = "curtain";
+  c.innerHTML = `<i class="cl"></i><i class="cr"></i><div class="cin"><h1 class="bb logo">Year Drop</h1><span class="muted">Tonight's contestants</span>${g.teams.map((t, i) =>
+    `<div class="cn" style="animation-delay:${.6 + i * .7}s"><span class="bb">${tn(t)}</span><small>${esc(S.say("intro", t.name))}</small></div>`).join("")}<span class="muted">Tap to skip</span></div>`;
+  document.body.append(c);
+  const open = () => { c.onclick = null; c.classList.add("open"); setTimeout(() => c.remove(), 1600); };
+  const to = setTimeout(open, S.calm ? 2000 : (1.4 + g.teams.length * .7) * 1000);
+  c.onclick = () => { clearTimeout(to); open(); };
 }
 
 function render() {
   show("setup", !g); show("game", !!g);
   if (!g) return renderSetup();
   const t = g.teams[g.cur], el = $("game"), keep = el.querySelector(".line")?.scrollTop;
-  el.innerHTML = g.phase === "won" ? wonV() : g.phase === "result" ? resultV(t) : !g.song ? idleV(t) : placing ? placeV(t) : playV(t);
+  if (!cap) cap = g.phase === "won" ? S.say("win", G.standings(g)[0].name) : S.say(g.song ? "playing" : "turn", t.name);
+  el.classList.toggle("won", g.phase === "won"); el.classList.toggle("paused", paused);
+  el.innerHTML = g.phase === "won" ? wonV() : g.phase === "result" ? resultV(t) : !g.song ? nextV(t) : placing ? placeV(t) : playV(t);
   const line = el.querySelector(".line"); if (line && keep != null) line.scrollTop = keep;
   el.querySelector(".srow.new,.srow.ghost")?.scrollIntoView({ block: "nearest" });
+  if (intro) { intro = false; curtain(); }
 }
 const step = d => { if (typeof g.guess === "number") { g.guess = Math.min(NOW, Math.max(1900, g.guess + d)); save(); render(); } };
+const pick = i => {
+  g.gap = i;
+  if (g.bonus && g.guess !== false) g.guess = mid(g.teams[g.cur].cards, i); // picker starts mid-gap
+  save(); render();
+};
 const ACT = {
-  audio: startAudio, scan, draw, again: () => play(g.song, true), pause: () => player.togglePlay(),
+  audio: startAudio, draw, again: () => play(g.song, true), pause: () => player.togglePlay(),
   place: () => { placing = true; render(); }, unplace: () => { placing = false; render(); },
-  skip: () => { if (G.skip(g)) { warn = ""; save(); render(); draw(); } },
+  skip: async () => { if (G.skip(g)) { save(); await draw(); cap = S.say("skip"); render(); } },
   ydown: () => step(-1), yup: () => step(1),
   noguess: () => { g.guess = typeof g.guess === "number" ? false : mid(g.teams[g.cur].cards, g.gap); save(); render(); },
   reveal: doReveal,
-  next: () => { G.next(g); warn = ""; save(); render(); },
+  next: () => {
+    G.next(g);
+    if (g.phase === "won") { cap = S.say("win", G.standings(g)[0].name); save(); render(); S.fx("win"); S.fireworks(); return; }
+    cap = S.say("turn", g.teams[g.cur].name); save(); render();
+  },
   newgame: () => {
     if (g.phase !== "won" && !confirm("Start a new game? The current game will be lost.")) return;
     g = null; localStorage.removeItem("game"); render();
@@ -250,11 +287,32 @@ const ACT = {
 $("game").onclick = e => {
   const b = e.target.closest("[data-gap],[data-act]"); if (!b || b.disabled) return;
   if (b.dataset.gap == null) return ACT[b.dataset.act]?.();
-  if (!g?.song) return;
-  g.gap = +b.dataset.gap;
-  if (g.bonus && g.guess !== false) g.guess = mid(g.teams[g.cur].cards, g.gap); // picker starts mid-gap
-  save(); render();
+  if (g?.song) pick(+b.dataset.gap);
 };
+
+// Drag the hidden card onto a gap (pointer events; touch-action:none on the card; tap-a-gap still works).
+$("game").addEventListener("pointerdown", e => {
+  const d = e.target.closest(".dragc"); if (!d || e.button) return;
+  e.preventDefault(); d.setPointerCapture(e.pointerId);
+  const fly = document.createElement("div"); fly.className = "dragc fly"; fly.innerHTML = '<span class="bb">?</span>Drop me';
+  document.body.append(fly);
+  let x = e.clientX, y = e.clientY, hot = null;
+  const aim = () => { // hit-test at the card (above the finger), open that gap, auto-scroll near the edges
+    const cy = y - 70; fly.style.transform = `translate(${x - 105}px,${cy - 30}px) rotate(-4deg)`;
+    const line = $("game").querySelector(".line"), r = line?.getBoundingClientRect();
+    if (r) { if (cy < r.top + 50) line.scrollTop -= 10; else if (cy > r.bottom - 50) line.scrollTop += 10; }
+    const row = document.elementFromPoint(x, cy)?.closest(".mrow[data-g]");
+    if (row !== hot) { hot?.classList.remove("hot"); hot = row; hot?.classList.add("hot"); }
+  };
+  aim();
+  const iv = setInterval(aim, 30);
+  d.onpointermove = ev => { x = ev.clientX; y = ev.clientY; aim(); };
+  const end = ev => {
+    clearInterval(iv); fly.remove(); d.onpointermove = d.onpointerup = d.onpointercancel = null;
+    if (hot && ev.type === "pointerup" && g?.song) pick(+hot.dataset.g); else hot?.classList.remove("hot");
+  };
+  d.onpointerup = d.onpointercancel = end;
+});
 
 // --- setup ---
 function renderSetup() {
@@ -280,44 +338,20 @@ function startGame(teams, win, bonus) {
   if (teams.some(t => !t.name.trim())) return err("Every team needs a name.");
   if (!deck.length) return err("Deck is empty.");
   err("");
-  const r = G.newGame(teams.map(t => ({ ...t, name: t.name.trim() })), win, bonus, deckName, deck, played());
-  const p = played(); r.dealt.forEach(id => p.includes(id) || p.push(id));
-  localStorage.setItem(playedKey(), JSON.stringify(p));
+  const r = G.newGame(teams.map(t => ({ ...t, name: t.name.trim() })), win, bonus, deckName, deck, []); // new game = fresh played list
+  localStorage.setItem(playedKey(), JSON.stringify(r.dealt));
   try { localStorage.setItem("gamedeck", JSON.stringify(deck)); } catch {}
-  g = r.state; needsPlay = false; placing = false; warn = ""; save(); render();
+  g = r.state; needsPlay = false; placing = false; intro = true; cap = S.say("turn", g.teams[0].name); save(); render();
 }
 $("start").onclick = () => startGame(setupTeams, winVal, $("bonus").checked);
-
-// --- scan ---
-let stream, scanning = false;
-async function scan() {
-  const v = $("video");
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); }
-  catch (e) { return err("Camera unavailable: " + e.message); }
-  v.srcObject = stream; show("scanv", true); await v.play(); scanning = true;
-  let det = null;
-  if ("BarcodeDetector" in window) {
-    try { if ((await BarcodeDetector.getSupportedFormats()).includes("qr_code")) det = new BarcodeDetector({ formats: ["qr_code"] }); } catch {}
-  }
-  const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
-  while (scanning) {
-    await new Promise(r => setTimeout(r, 200));
-    if (!v.videoWidth) continue;
-    let text = null;
-    if (det) { try { text = (await det.detect(v))[0]?.rawValue; } catch {} }
-    else {
-      cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0);
-      text = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height)?.data;
-    }
-    const id = text && parseId(text);
-    if (id) { stopScan(); play(id); }
-  }
-}
-function stopScan() { scanning = false; stream?.getTracks().forEach(t => t.stop()); show("scanv", false); }
-$("stopscan").onclick = stopScan;
 $("err").onclick = () => err("");
+$("mute").onclick = () => { $("mute").innerHTML = SND(!S.toggleMute()); };
+$("mute").innerHTML = SND(!S.muted);
 
 // --- boot ---
+// A saved game resumes only if it still has the shape this version needs; otherwise it is dropped silently.
+const fits = s => Array.isArray(s?.teams) && s.teams.length > 1 && s.teams[s.cur] && ["turn", "result", "won"].includes(s.phase) && typeof s.win === "number"
+  && s.teams.every(t => typeof t.name === "string" && Array.isArray(t.cards)) && (s.phase !== "result" || s.result);
 (async () => {
   const q = new URLSearchParams(location.search);
   try {
@@ -332,9 +366,10 @@ $("err").onclick = () => err("");
   show("loginv", false);
   await setupDeckPicker($("deck"), $("file"), (n, d) => { deckName = n; deck = d; });
   try { // resume: the saved game's own deck copy wins over the picker
-    g = JSON.parse(localStorage.getItem("game"));
-    if (g) { deckName = g.deckName; deck = JSON.parse(localStorage.getItem("gamedeck")) || deck; needsPlay = !!g.song; }
-  } catch { g = null; }
+    const s = JSON.parse(localStorage.getItem("game")), d = JSON.parse(localStorage.getItem("gamedeck"));
+    if (fits(s) && Array.isArray(d) && d.length) { g = s; deckName = g.deckName; deck = d; needsPlay = !!g.song; }
+    else localStorage.removeItem("game");
+  } catch { g = null; localStorage.removeItem("game"); }
   render();
   keepAwake(); initPlayer();
 })();

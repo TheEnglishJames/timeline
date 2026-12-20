@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15131F"><title>Year Drop</title>
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body>
+<div id="stage" aria-hidden="true"><i class="beam" style="--x:22%"></i><i class="beam b2" style="--x:78%"></i></div>
+<button id="mute" aria-label="Sound on or off"></button>
 <div id="loginv" class="scr center">
  <img src="icon.svg" alt="" class="biglogo">
  <h1 class="bb logo">Year Drop</h1>
@@ -22,8 +24,6 @@
  <button id="start" class="btn" style="margin-top:auto">Start game</button>
 </div>
 <div id="game" class="scr hidden"></div>
-<div id="scanv" class="hidden"><video id="video" playsinline muted></video><p class="muted">Point the camera at a card's QR code</p><button id="stopscan" class="btn sec">Cancel</button></div>
 <p id="err" role="alert"></p>
-<script src="vendor/jsQR.js"></script>
 <script src="https://sdk.scdn.co/spotify-player.js"></script>
 <script type="module" src="app.js"></script></body></html>

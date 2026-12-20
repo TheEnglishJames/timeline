@@ -35,7 +35,7 @@ select{height:48px;border-radius:12px;background:var(--surface);color:var(--chal
 .biglogo{width:88px;height:100px}
 
 /* setup */
-.top{display:flex;align-items:center;gap:10px}
+.top{display:flex;align-items:center;gap:10px;padding-right:44px}
 .top .r{margin-left:auto;font-size:13px}
 .fl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 .col{display:flex;flex-direction:column;gap:10px}
@@ -56,7 +56,7 @@ select{height:48px;border-radius:12px;background:var(--surface);color:var(--chal
 .who .bb{font-size:48px;overflow-wrap:anywhere}
 .who .mid{font-size:36px}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:240px;overflow:hidden}
-.vinyl{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#262236 0 22%,#15131F 23% 26%,#262236 27% 100%);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative}
+.vinyl{width:200px;height:200px;border-radius:50%;animation:spin 2.4s linear infinite;background:radial-gradient(circle,#262236 0 22%,transparent 23%),repeating-radial-gradient(circle,#15131F 0 3px,#262236 3px 6px);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative}
 .vinyl .bb{font-size:88px;color:var(--coral)}
 .ring{position:absolute;width:300px;height:300px;border-radius:50%;border:2px solid var(--coral);animation:ring 2.4s ease-out infinite}
 .ring+.ring{animation-delay:1.2s}
@@ -82,7 +82,7 @@ select{height:48px;border-radius:12px;background:var(--surface);color:var(--chal
 /* result */
 .flip{animation:flip .4s ease-out}
 @keyframes flip{from{transform:perspective(800px) rotateY(90deg)}to{transform:none}}
-.rcard{background:var(--surface);border-radius:20px;overflow:hidden;flex:none}
+.rcard{position:relative;background:var(--surface);border-radius:20px;overflow:hidden;flex:none}
 .rcard .bar{height:10px}
 .rcard .in{padding:18px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .rcard .bb{font-size:104px;line-height:.95}
@@ -119,16 +119,77 @@ select{height:48px;border-radius:12px;background:var(--surface);color:var(--chal
 .track b{position:absolute;left:calc(50% - 9px);width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--night);border:4px solid}
 .ticks .track span{position:absolute;right:4px;font-size:18px;transform:translateY(-50%)}
 
-/* scanner */
-#scanv{position:fixed;inset:0;background:var(--night);z-index:5;display:flex;flex-direction:column;gap:16px;padding:20px;align-items:center;justify-content:center}
-#scanv video{width:100%;max-width:480px;max-height:60vh;border-radius:20px;object-fit:cover}
+/* stage */
+#stage{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 115%,#FFC23345,#FF6B5B22 42%,transparent 72%)}
+.beam{position:absolute;top:-10px;width:60vmax;height:120vh;left:calc(var(--x) - 30vmax);transform-origin:50% 0;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(#FFF3C855,#FFF3C800 80%);animation:swing 7s ease-in-out infinite alternate}
+.beam.b2{animation-duration:9s;animation-direction:alternate-reverse;background:linear-gradient(#FF6B5B44,#FF6B5B00 80%)}
+@keyframes swing{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+#mute{position:fixed;top:10px;right:10px;z-index:8;width:36px;height:36px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:center}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes glow{from{opacity:.7}to{opacity:1;box-shadow:0 0 30px #FF4D6D,inset 0 0 16px #FF4D6D88}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+.air{align-self:center;padding:4px 22px;border:3px solid #FF4D6D;border-radius:10px;color:#FF4D6D;font:400 32px "Bebas Neue",Impact,sans-serif;letter-spacing:.14em;text-shadow:0 0 12px #FF4D6D;box-shadow:0 0 18px #FF4D6D88,inset 0 0 12px #FF4D6D55;animation:glow 1.2s ease-in-out infinite alternate;flex:none}
+.bubble{position:relative;flex:none;background:var(--chalk);color:var(--night);border-radius:18px;padding:10px 16px;font-size:16px;font-weight:600;display:flex;flex-direction:column;gap:2px;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;transform-origin:30px 100%}
+.bubble::after{content:"";position:absolute;left:28px;bottom:-9px;border:10px solid transparent;border-top-color:var(--chalk);border-bottom:0}
+.bubble .who2{font:400 14px "Bebas Neue",Impact,sans-serif;letter-spacing:.08em;color:#B35A0E}
+.nextup{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;position:relative;overflow:hidden;min-height:0}
+.nextup .big{font-size:84px;overflow-wrap:anywhere;animation:pop .6s both}
+.sweep{position:absolute;top:0;bottom:0;width:140px;left:0;background:linear-gradient(90deg,transparent,#FFF3C877,transparent);transform:skewX(-14deg);animation:sweep 1.6s ease-in-out both}
+@keyframes sweep{from{left:-160px}to{left:100%}}
+.giant{height:132px;border-radius:28px;background:var(--coral);color:var(--night);flex:none;animation:pulse 1.8s infinite}
+.giant .bb{font-size:46px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #FF6B5BAA}70%,100%{box-shadow:0 0 0 24px #FF6B5B00}}
+.eq{display:flex;gap:6px;height:40px;align-items:flex-end;justify-content:center;flex:none}
+.eq i{width:8px;background:var(--coral);border-radius:3px;animation:eq .8s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s;animation-duration:.6s}.eq i:nth-child(4){animation-delay:-.2s}.eq i:nth-child(5){animation-delay:-.5s}
+@keyframes eq{from{height:6px}to{height:40px}}
+.paused .vinyl,.paused .eq i,.paused .ring{animation-play-state:paused}
 
-/* device A */
-.cnt{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.cnt .bb{font-size:64px}.dim{color:#6E6884}
-.qrtile{align-self:center;width:min(330px,100%);aspect-ratio:1;padding:22px;background:#fff;border-radius:24px}
-.qrtile svg{display:block;width:100%;height:100%}
-.hint{display:flex;align-items:center;justify-content:center;gap:8px}
-.mini{width:auto;max-width:45%;height:36px;margin-left:auto;font-size:13px;padding:0 10px}
+/* drag to place */
+.dragc{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:16px;background:var(--night);border:2px dashed var(--coral);cursor:grab;font-weight:600}
+.dragc .bb{font-size:38px;color:var(--coral)}
+.fly{position:fixed;left:0;top:0;z-index:20;pointer-events:none;width:210px;background:var(--coral);color:var(--night);border-style:solid;box-shadow:0 10px 30px #000A}
+.fly .bb{color:var(--night)}
+.mrow[data-g]{transition:height .15s}
+.mrow.hot{height:104px!important}
+.mrow.hot .drop{background:#FF6B5B33;border-color:var(--coral);color:var(--chalk)}
 
-@media (prefers-reduced-motion:reduce){.ring{animation:none;opacity:.25}.flip{animation:none}}
+/* reveal */
+.rollv{position:fixed;inset:0;z-index:22;background:#15131FEE;display:flex;flex-direction:column;gap:24px;align-items:center;justify-content:center;padding:24px}
+.qcard{width:150px;height:210px;border-radius:16px;background:var(--surface);border:3px solid var(--coral);color:var(--coral);font-size:120px;display:flex;align-items:center;justify-content:center;animation:rumble .12s linear infinite}
+@keyframes rumble{25%{transform:translate(3px,-2px) rotate(1deg)}75%{transform:translate(-3px,2px) rotate(-1deg)}}
+.rollv .bubble{max-width:340px}
+.rollv>.bb{font-size:36px;animation:glow .5s infinite alternate}
+.rcard.bad{animation:flip .5s ease-out,shake .5s .8s,fall .8s 1.7s ease-in forwards}
+@keyframes shake{20%{transform:translateX(-12px) rotate(-3deg)}40%{transform:translateX(12px) rotate(3deg)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+@keyframes fall{to{transform:translateY(130vh) rotate(25deg);opacity:0}}
+.crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.crack path{stroke:#FF4D6D;stroke-width:3;fill:none;stroke-dasharray:1;animation:draw .4s 1s both}
+.srow.new{animation:snap .7s .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes snap{from{transform:translateY(-120px) scale(1.4);opacity:0}}
+.jackpot{position:fixed;inset:0;z-index:25;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jackpot .bb{font-size:min(30vw,140px);color:#FFC233;text-shadow:0 0 30px #FFC233,0 4px 0 #A86F00;animation:pop .6s both}
+.jackpot i{position:absolute;top:-30px;width:22px;height:22px;border-radius:50%;background:radial-gradient(#FFE27A,#FFC233 60%,#A86F00);animation:coin 1.8s ease-in both}
+@keyframes coin{to{transform:translateY(110vh) rotateY(720deg)}}
+.fxc{position:fixed;inset:0;z-index:40;pointer-events:none}
+
+/* curtain */
+#curtain{position:fixed;inset:0;z-index:30;overflow:hidden}
+#curtain i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#8A1C3C 0 16px,#6B1230 16px 32px);transition:transform 1.3s cubic-bezier(.6,0,.3,1);box-shadow:0 0 40px #000}
+.cl{left:0}.cr{right:0}
+#curtain.open .cl{transform:translateX(-100%)}#curtain.open .cr{transform:translateX(100%)}
+.cin{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;overflow:auto;transition:opacity .5s}
+#curtain.open .cin{opacity:0}
+.cin .logo{color:#FFC233;text-shadow:0 0 24px #FFC233;font-size:64px}
+.cin .cn{animation:pop .5s both;background:#15131FCC;border-radius:14px;padding:8px 18px;max-width:340px}
+.cin .cn .bb{font-size:32px}.cin .cn small{color:#D9D4E6}
+
+/* winner: fireworks first, then the route map draws in */
+.tl{position:absolute;left:calc(50% - 2px);top:0;width:4px;height:100%}
+.tl line{stroke-width:4;stroke-dasharray:1;animation:draw 1.1s calc(2.6s + var(--k) * .25s) both}
+.won .map{animation:pop .6s 2.2s both;transform-origin:50% 50%}
+.track b{animation:pop .3s calc(2.8s + var(--k) * .25s) both}
+.wtop .bb{animation:pop .6s both}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ring{opacity:.25}.beam,.jackpot i{display:none}}
