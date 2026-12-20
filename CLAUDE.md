@@ -44,6 +44,7 @@ Private, non-commercial music party game for friends. Never use the name, logo o
 - Review the 7 flagged songs; add corrections to `data/overrides.csv`.
 - Look over the new card design in `out/cards.pdf` (decade bar, Bebas year, front marker). Print `out/alignment_test.pdf` duplex and set `--back-offset-x/-y` if needed; check QR scan from printed cards.
 - Old saved games (before the design) resume without team symbols; harmless.
+- Party features (2026-12-20): tokens always on (start 1, max 5), Objection! (steal; not on wheel turns), Name that tune (title+artist = token), miss-distance host lines, Wheel of Chaos (every 5th turn: double or nothing, snippet, gift, everybody plays; off by default), party forfeits (1 in 3 wrong, off by default), awards ceremony, story of the night, 🎲 team names. Rules sheet: `python src/rules_pdf.py` -> `out/rules.pdf`. Untested on real Spotify/devices.
 - Show rebuild (2026-12-20): host "Johnny Decade" captions (`web/show.js`), WebAudio SFX + mute, drag-to-place (tap fallback), curtain/vinyl/confetti/fireworks, reduced-motion. New game resets played list. Untested on real devices: Spotify flow, drag feel (gap hit-test ~70 px above finger), sounds/ducking, result animations.
 
 ## Working rules

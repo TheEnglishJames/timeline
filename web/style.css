@@ -192,4 +192,25 @@ select{height:48px;border-radius:12px;background:var(--surface);color:var(--chal
 .track b{animation:pop .3s calc(2.8s + var(--k) * .25s) both}
 .wtop .bb{animation:pop .6s both}
 
+/* tokens, objections, wheel, forfeits, awards, story */
+.mode{flex:none;background:var(--surface);border-left:4px solid #FFC233;border-radius:12px;padding:8px 12px}
+.mode .bb{font-size:24px;color:#FFC233}
+.osym{position:relative;font-size:26px;color:var(--coral)}
+.syms{flex-wrap:wrap;justify-content:center}.syms .btn{width:84px;font-size:32px}
+.rcards{display:flex;flex-direction:column;gap:8px;flex:none}
+.rcards.dbl{flex-direction:row}.rcards.dbl .rcard{flex:1;min-width:0}.rcards.dbl .rcard .bb{font-size:60px}
+.named{display:flex;align-items:center;gap:8px;flex:none;font-size:14px}.named span{flex:1}.named .btn{height:44px;font-size:22px;padding:0 16px}
+.forfeit{flex:none;background:#FFC233;color:var(--night);border-radius:16px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;font-weight:600;animation:pop .5s both,wob 1.2s .5s 2}
+.forfeit .bb{font-size:26px;color:#A86F00}
+@keyframes wob{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.wheelw{position:relative;width:300px;height:300px}
+.wheel{position:relative;width:100%;height:100%;border-radius:50%;border:4px solid var(--chalk);transition:transform 4s cubic-bezier(.12,.7,.1,1)}
+.wheel span{position:absolute;left:50%;top:50%;width:92px;margin:-10px 0 0 -46px;text-align:center;font-size:22px;line-height:1;color:var(--night)}
+.ptr{position:absolute;left:calc(50% - 12px);top:-14px;z-index:2;border:12px solid transparent;border-top:26px solid var(--chalk);border-bottom:0}
+.trophy{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:radial-gradient(circle,#FFC23355,transparent 70%);animation:pop .6s both}
+.trophy>.bb{font-size:56px;color:#FFC233;text-shadow:0 0 24px #FFC233}.trophy .tw{font-size:40px}
+.story{flex:1;overflow:auto;min-height:0}
+.srec{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px}
+.srec .bb{font-size:28px;width:56px;flex:none}.srec .tt{flex:1}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ring{opacity:.25}.beam,.jackpot i{display:none}}
