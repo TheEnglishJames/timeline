@@ -39,6 +39,8 @@ Private, non-commercial music party game for friends. Never use the name, logo o
 - Local test: `python -m http.server 5173 --bind 127.0.0.1 --directory web`.
 - Web tests: `node web/game.test.mjs`. Python self-checks are module-level asserts; `python src/make_cards.py --selftest`.
 
+- Playlist library (2026-12-21, `web/common.js` `setupLibrary`): setup screen shows cards for bundled decks (`decks/decks.json`) + playlists imported in the app (`localStorage` `library` = `[{pid,name,songs,added}]`, selection in `libsel`; old `userdecks` migrates once). Select several -> merged, deduped by track id, name "A + B". Live song total + small-pool warning (< teams x win x 2). Same playlist id re-imported = replaced; name clash gets " (2)". Delete with confirm; no rename/re-sync. Untested on real devices. Live at `https://theenglishjames.github.io/timeline/web/`.
+
 ## Open items
 - Real-device test on Android and iOS of the new Year Drop design (metro line with many cards, year picker, route map): scan (jsQR fallback on iOS), audio start tap, lock-screen masking, resume mid-turn, 8-team layout, Skip token flow.
 - Review the 7 flagged songs; add corrections to `data/overrides.csv`.
