@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15131F"><title>Year Drop</title>
-<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head><body>
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Year Drop"><link rel="stylesheet" href="style.css"></head><body>
 <div id="stage" aria-hidden="true"><i class="beam" style="--x:22%"></i><i class="beam b2" style="--x:78%"></i></div>
 <button id="mute" aria-label="Sound on or off"></button>
 <div id="loginv" class="scr center">
@@ -36,4 +36,4 @@
 <div id="game" class="scr hidden"></div>
 <p id="err" role="alert"></p>
 <script src="https://sdk.scdn.co/spotify-player.js"></script>
-<script type="module" src="app.js"></script></body></html>
+<script type="module" src="app.js"></script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
