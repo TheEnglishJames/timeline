@@ -217,4 +217,8 @@ select{height:48px;border-radius:12px;background:var(--surface);color:var(--chal
 .imp{display:flex;flex-direction:column;gap:8px}.imp summary{cursor:pointer;text-decoration:underline;margin:4px 0}
 .imp .box input:not([type=number]){flex:1;min-width:0;background:transparent;border:0;color:var(--chalk);font:inherit;padding:8px 0}
 .imp .box input[type=number]{width:76px;background:var(--night);border:1px solid var(--line);border-radius:8px;color:var(--chalk);font:inherit;padding:8px;flex:none}
+.lib{padding:0 8px 0 0}.lib.on{outline:2px solid var(--coral)}
+.libt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px;font-size:16px}
+.lib.on .libt b::before{content:"✓ ";color:var(--coral)}
+.imp>summary{list-style:none;text-decoration:none;text-align:center;color:var(--chalk);border:2px dashed var(--line);border-radius:14px;padding:16px;margin:0}
 .imp small{display:block;color:var(--muted);font-size:12px}

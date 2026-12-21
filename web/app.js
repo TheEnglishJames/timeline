@@ -1,5 +1,5 @@
 import { CLIENT_ID } from "./config.js";
-import { setupDeckPicker, keepAwake } from "./common.js";
+import { setupLibrary, keepAwake } from "./common.js";
 import { setupImport } from "./import.js";
 import * as G from "./game.js";
 import * as S from "./show.js";
@@ -60,7 +60,13 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const NOW = new Date().getFullYear();
 
 // --- state ---
-let deck = [], deckName = "", g = null, needsPlay = false;
+let deck = [], deckName = "", g = null, needsPlay = false, lib = null;
+function renderTot() { // song total of the selected playlists, warns when the pool looks small
+  const c = lib?.current(); if (!c) return;
+  const n = c.deck.length, small = n < setupTeams.length * winVal * 2;
+  $("libtot").textContent = `${c.count} playlist${c.count === 1 ? "" : "s"} · ${n} unique songs` + (small ? ` · ⚠ small pool for ${setupTeams.length} teams × ${winVal} cards` : "");
+  $("libtot").style.color = small || !c.count ? "var(--coral)" : "";
+}
 let setupTeams = [{ name: "Team 1", sym: "●", members: "" }, { name: "Team 2", sym: "▲", members: "" }], winVal = 10;
 let placing = false, paused = false, intro = false, busy = false, cap = ""; // cap = the host's current line
 let objAsk = false, objDone = false, ev = false, awList = null, awI = 0; // objection window, everybody-plays cover, awards ceremony
@@ -400,6 +406,7 @@ function renderSetup() {
   $("addteam").textContent = `+ Add team (${setupTeams.length} of 8)`;
   show("addteam", setupTeams.length < 8);
   $("win").textContent = winVal;
+  renderTot();
 }
 const freeSym = () => SYMS.find(s => !setupTeams.some(t => t.sym === s));
 $("teams").oninput = e => { const d = e.target.dataset; if (d.n != null) setupTeams[d.n].name = e.target.value; if (d.m != null) setupTeams[d.m].members = e.target.value; };
@@ -415,7 +422,8 @@ $("winm").onclick = () => { winVal = Math.max(3, winVal - 1); renderSetup(); };
 $("winp").onclick = () => { winVal = Math.min(30, winVal + 1); renderSetup(); };
 function startGame(teams, win, opts) {
   if (teams.some(t => !t.name.trim())) return err("Every team needs a name.");
-  if (!deck.length) return err("Deck is empty.");
+  const c = lib.current(); deck = c.deck; deckName = c.name;
+  if (!deck.length) return err("Pick at least one playlist.");
   err("");
   const r = G.newGame(teams.map(t => ({ ...t, name: t.name.trim() })), win, opts, deckName, deck, []); // new game = fresh played list
   localStorage.setItem(playedKey(), JSON.stringify(r.dealt));
@@ -443,8 +451,8 @@ const fits = s => Array.isArray(s?.teams) && s.teams.length > 1 && s.teams[s.cur
   $("login").onclick = login;
   if (!localStorage.getItem("token")) return;
   show("loginv", false);
-  const reload = await setupDeckPicker($("deck"), $("file"), (n, d) => { deckName = n; deck = d; });
-  setupImport(api, reload);
+  lib = await setupLibrary($("lib"), $("file"), renderTot);
+  setupImport(api, lib.add);
   try { // resume: the saved game's own deck copy wins over the picker
     const s = JSON.parse(localStorage.getItem("game")), d = JSON.parse(localStorage.getItem("gamedeck"));
     if (fits(s) && Array.isArray(d) && d.length) { g = s; deckName = g.deckName; deck = d; needsPlay = !!g.song; }

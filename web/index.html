@@ -13,9 +13,11 @@
 <div id="setup" class="scr hidden">
  <div class="top"><svg class="pin" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C6 1 1 6 1 12c0 8 11 17 11 17s11-9 11-17C23 6 18 1 12 1z" fill="#FF6B5B"/><circle cx="12" cy="12" r="4" fill="#15131F"/></svg>
   <span class="bb" style="font-size:28px">Year Drop</span><span class="muted r">Logged in · Spotify</span></div>
- <label class="fl">Deck<select id="deck"></select></label>
- <label class="muted file">Or load a deck file<input id="file" type="file" accept=".json,application/json"></label>
- <details class="imp"><summary class="muted">Import a Spotify playlist</summary>
+ <div class="bb h2">Library</div>
+ <div id="lib" class="col"></div>
+ <p id="libtot" class="muted"></p>
+ <details class="imp"><summary>＋ Add playlist</summary>
+  <label class="muted file">Or load a deck file<input id="file" type="file" accept=".json,application/json"></label>
   <div class="box"><input id="pl" placeholder="Paste playlist link" aria-label="Spotify playlist link"><button id="plgo" class="btn" style="height:44px">Import</button></div>
   <p id="plst" class="muted"></p><button id="plskip" class="btn sec hidden">Skip year check</button>
   <div id="plrev" class="col"></div>

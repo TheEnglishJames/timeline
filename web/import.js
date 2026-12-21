@@ -76,10 +76,10 @@ export function setupImport(api, onSaved) {
       $("plsave").onclick = () => {
         for (const inp of $("plrev").querySelectorAll("[data-y]")) tracks.find(t => t.id === inp.dataset.y).year = +inp.value;
         const deck = tracks.filter(t => t.year >= 1900 && t.year <= 2100).map(t => ({ id: t.id, year: t.year, artist: t.artist, title: t.title }));
-        saveUserDeck(name, deck); $("plrev").innerHTML = ""; st(`Saved “${name}”: ${deck.length} songs (${tracks.length - deck.length} without a year left out).`);
-        onSaved(name);
+        const saved = saveUserDeck(id, name, deck); $("plrev").innerHTML = ""; st(`Saved “${saved}”: ${deck.length} songs (${tracks.length - deck.length} without a year left out).`);
+        onSaved(id);
       };
-    } catch (e) { st(e.message.startsWith("403") || /error 40[34]/.test(e.message) ? "Spotify wouldn't share that playlist. Use one you own; for a private one, clear site data and log in again." : e.message); }
+    } catch (e) { st(e.message.startsWith("403") || /error 40[34]/.test(e.message) ? "Spotify wouldn't share that playlist. Spotify's own playlists can't be imported: copy the songs into your own playlist first. For a private one, clear site data and log in again." : e.message); }
     $("plskip").classList.add("hidden"); $("plgo").disabled = false;
   };
 }
