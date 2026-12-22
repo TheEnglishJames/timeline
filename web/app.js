@@ -68,7 +68,7 @@ function renderTot() { // song total of the selected playlists, warns when the p
   $("libtot").style.color = small || !c.count ? "var(--coral)" : "";
 }
 let setupTeams = [{ name: "Team 1", sym: "●", members: "" }, { name: "Team 2", sym: "▲", members: "" }], winVal = 10;
-let placing = false, paused = false, intro = false, busy = false, cap = ""; // cap = the host's current line
+let askResume = false, placing = false, paused = false, intro = false, busy = false, cap = ""; // cap = the host's current line
 let objAsk = false, objDone = false, ev = false, awList = null, awI = 0; // objection window, everybody-plays cover, awards ceremony
 const playedKey = () => "played:" + deckName;
 const played = () => JSON.parse(localStorage.getItem(playedKey()) || "[]");
@@ -316,9 +316,14 @@ function curtain() { // opening night: teams are introduced one by one, then the
   c.onclick = () => { clearTimeout(to); open(); };
 }
 
+const resumeV = () => `${head()}<div class="nextup"><span class="muted">Unfinished game</span><span class="bb big">${tn(g.teams[g.cur])}</span><span class="muted">is up next</span></div>
+  <button class="btn" data-act="resume">Resume game</button>
+  <button class="btn sec" data-act="newgame">New game</button>`;
+
 function render() {
   show("setup", !g); show("game", !!g);
   if (!g) return renderSetup();
+  if (askResume) return void ($("game").innerHTML = resumeV());
   const t = g.teams[g.cur], el = $("game"), keep = el.querySelector(".line")?.scrollTop;
   if (!cap) cap = g.phase === "won" ? S.say("win", G.standings(g)[0].name) : g.phase === "awards" ? S.say("award") : S.say(g.song ? "playing" : "turn", t.name);
   el.classList.toggle("won", g.phase === "won"); el.classList.toggle("paused", paused);
@@ -364,8 +369,9 @@ const ACT = {
   },
   newgame: () => {
     if (g.phase !== "won" && !confirm("Start a new game? The current game will be lost.")) return;
-    g = null; localStorage.removeItem("game"); render();
+    askResume = false; g = null; localStorage.removeItem("game"); render();
   },
+  resume: () => { askResume = false; render(); },
   sameteams: () => startGame(g.teams.map(t => ({ name: t.name, sym: t.sym, members: t.members })), g.win, { bonus: g.bonus, wheel: g.wheel, forfeits: g.forfeits }),
 };
 $("game").onclick = e => {
@@ -455,7 +461,7 @@ const fits = s => Array.isArray(s?.teams) && s.teams.length > 1 && s.teams[s.cur
   setupImport(api, lib.add);
   try { // resume: the saved game's own deck copy wins over the picker
     const s = JSON.parse(localStorage.getItem("game")), d = JSON.parse(localStorage.getItem("gamedeck"));
-    if (fits(s) && Array.isArray(d) && d.length) { g = s; deckName = g.deckName; deck = d; needsPlay = !!g.song; }
+    if (fits(s) && Array.isArray(d) && d.length) { g = s; deckName = g.deckName; deck = d; needsPlay = !!g.song; askResume = g.phase !== "won"; }
     else localStorage.removeItem("game");
   } catch { g = null; localStorage.removeItem("game"); }
   render();

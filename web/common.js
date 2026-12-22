@@ -26,6 +26,8 @@ export async function setupLibrary(root, file, onChange) {
   const built = await Promise.all(names.map(async f => ({ pid: "b:" + f, name: f.replace(/\.json$/, "").replace(/^./, c => c.toUpperCase()), builtin: 1, songs: await (await fetch("decks/" + f)).json() })));
   let sel = new Set(JSON.parse(localStorage.getItem(SEL) || "null") || [built[0]?.pid]);
   const items = () => [...built, ...load()];
+  // A removed bundled deck may still be the stored selection: fall back to the first one.
+  if (sel.size && !items().some(d => sel.has(d.pid))) sel = new Set([built[0]?.pid]);
   const current = () => { const ch = items().filter(d => sel.has(d.pid)); return { name: ch.map(d => d.name).join(" + "), deck: merge(ch), count: ch.length }; };
   const render = () => {
     const all = items(); sel = new Set(all.filter(d => sel.has(d.pid)).map(d => d.pid));

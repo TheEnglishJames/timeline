@@ -1,0 +1,596 @@
+[
+ {
+  "id": "6qUEOWqOzu1rLPUPQ1ECpx",
+  "year": 1986,
+  "artist": "Run–D.M.C., Aerosmith",
+  "title": "Walk This Way (feat. Aerosmith)"
+ },
+ {
+  "id": "6sT9MWlJManry3EQwf4V80",
+  "year": 1986,
+  "artist": "Salt-N-Pepa",
+  "title": "Push It"
+ },
+ {
+  "id": "0v9kGNjkKdQUdDoBIuiph4",
+  "year": 1988,
+  "artist": "Bobby Brown",
+  "title": "My Prerogative"
+ },
+ {
+  "id": "1B75hgRqe7A4fwee3g3Wmu",
+  "year": 1990,
+  "artist": "MC Hammer",
+  "title": "U Can't Touch This"
+ },
+ {
+  "id": "11d9oUiwHuYt216EFA2tiz",
+  "year": 1990,
+  "artist": "Vanilla Ice",
+  "title": "Ice Ice Baby"
+ },
+ {
+  "id": "6JymsaWDHk2Yj4e0yNBIFH",
+  "year": 1992,
+  "artist": "House Of Pain",
+  "title": "Jump Around"
+ },
+ {
+  "id": "7861kBrZ5aw7o4NfggcyYW",
+  "year": 1998,
+  "artist": "Whitney Houston",
+  "title": "It's Not Right But It's Okay"
+ },
+ {
+  "id": "39QBkWKnap8wRSW4WB9OK0",
+  "year": 1993,
+  "artist": "Snoop Dogg",
+  "title": "Gin and Juice"
+ },
+ {
+  "id": "3ia3dJETSOllPsv3LJkE35",
+  "year": 1995,
+  "artist": "2Pac, Roger, Dr. Dre",
+  "title": "California Love - Original Version"
+ },
+ {
+  "id": "1DIXPcTDzTj8ZMHt3PDt8p",
+  "year": 1995,
+  "artist": "Coolio, L.V.",
+  "title": "Gangsta's Paradise"
+ },
+ {
+  "id": "0Q0IVlqMV64kNLlwjPj0Hl",
+  "year": 1996,
+  "artist": "Fugees, Ms. Lauryn Hill",
+  "title": "Killing Me Softly With His Song"
+ },
+ {
+  "id": "4INDiWSKvqSKDEu7mh8HFz",
+  "year": 1997,
+  "artist": "The Notorious B.I.G., Mase, Diddy",
+  "title": "Mo Money Mo Problems (feat. Puff Daddy & Mase)"
+ },
+ {
+  "id": "0weAUscowxeqDtpCgtbpgp",
+  "year": 1997,
+  "artist": "Will Smith",
+  "title": "Gettin' Jiggy Wit It"
+ },
+ {
+  "id": "3erVSz5zNidXId7Joo4bg4",
+  "year": 1997,
+  "artist": "Will Smith",
+  "title": "Men In Black - From \"Men In Black\" Soundtrack"
+ },
+ {
+  "id": "6otqZiIqqzzzggZdd1rKgO",
+  "year": 1998,
+  "artist": "Ms. Lauryn Hill",
+  "title": "Doo Wop (That Thing) - Edit"
+ },
+ {
+  "id": "7H6ev70Weq6DdpZyyTmUXk",
+  "year": 1999,
+  "artist": "Destiny's Child",
+  "title": "Say My Name"
+ },
+ {
+  "id": "75IN3CtuZwTHTnZvYM4qnJ",
+  "year": 1999,
+  "artist": "Eminem",
+  "title": "My Name Is"
+ },
+ {
+  "id": "3yfqSUWxFvZELEM4PmlwIR",
+  "year": 1999,
+  "artist": "Eminem",
+  "title": "The Real Slim Shady"
+ },
+ {
+  "id": "503OTo2dSqe7qk76rgsbep",
+  "year": 1999,
+  "artist": "Dr. Dre, Snoop Dogg",
+  "title": "Still D.R.E."
+ },
+ {
+  "id": "2zHaGO0u8a02PLgPuAFJL2",
+  "year": 2000,
+  "artist": "Outkast",
+  "title": "Ms. Jackson - 2000 BMG Convention Performance"
+ },
+ {
+  "id": "5LIQBa14xlboDhAjw4tFaR",
+  "year": 2000,
+  "artist": "Shaggy, Rik Rok",
+  "title": "It Wasn't Me"
+ },
+ {
+  "id": "0KQx6HOpJueiSkztcS0r7D",
+  "year": 2001,
+  "artist": "Alicia Keys",
+  "title": "Fallin'"
+ },
+ {
+  "id": "04KTF78FFg8sOHC1BADqbY",
+  "year": 2002,
+  "artist": "Nelly",
+  "title": "Hot In Herre"
+ },
+ {
+  "id": "0ARK753YaiJbpLUk7z5yIM",
+  "year": 2002,
+  "artist": "Nelly, Kelly Rowland",
+  "title": "Dilemma"
+ },
+ {
+  "id": "1v7L65Lzy0j0vdpRjJewt1",
+  "year": 2002,
+  "artist": "Eminem",
+  "title": "Lose Yourself"
+ },
+ {
+  "id": "3jagJCUbdqhDSPuxP8cAqF",
+  "year": 2002,
+  "artist": "Missy Elliott",
+  "title": "Work It"
+ },
+ {
+  "id": "7iL6o9tox1zgHpKUfh9vuC",
+  "year": 2003,
+  "artist": "50 Cent",
+  "title": "In Da Club"
+ },
+ {
+  "id": "0TwBtDAWpkpM3srywFVOV5",
+  "year": 2003,
+  "artist": "Beyoncé, JAŸ-Z",
+  "title": "Crazy In Love (feat. JAŸ-Z)"
+ },
+ {
+  "id": "6bK9BH9Ts8Gj5JFvnQkzak",
+  "year": 2002,
+  "artist": "Sean Paul",
+  "title": "Get Busy"
+ },
+ {
+  "id": "2PpruBYCo4H7WOBJ7Q2EwM",
+  "year": 2003,
+  "artist": "Outkast",
+  "title": "Hey Ya!"
+ },
+ {
+  "id": "0xmjwnQ3FNE6HuWCt2nHdZ",
+  "year": 2003,
+  "artist": "Black Eyed Peas",
+  "title": "Where Is The Love?"
+ },
+ {
+  "id": "5rb9QrpfcKFHM1EUbSIurX",
+  "year": 2004,
+  "artist": "USHER, Lil Jon, Ludacris",
+  "title": "Yeah! (feat. Lil Jon & Ludacris)"
+ },
+ {
+  "id": "2NBQmPrOEEjA8VbeWOQGxO",
+  "year": 2004,
+  "artist": "Snoop Dogg, Pharrell Williams",
+  "title": "Drop It Like It's Hot"
+ },
+ {
+  "id": "7uKcScNXuO3MWw6LowBjW1",
+  "year": 2004,
+  "artist": "Ciara, Missy Elliott",
+  "title": "1, 2 Step (feat. Missy Elliott)"
+ },
+ {
+  "id": "7GaFYUqP2WdR4KTPk7cXoP",
+  "year": 2004,
+  "artist": "Mario",
+  "title": "Let Me Love You"
+ },
+ {
+  "id": "0eqH0ALoDQevq59YcQ53KE",
+  "year": 2004,
+  "artist": "Gwen Stefani",
+  "title": "Hollaback Girl"
+ },
+ {
+  "id": "1PS1QMdUqOal0ai3Gt7sDQ",
+  "year": 2005,
+  "artist": "Kanye West, Jamie Foxx",
+  "title": "Gold Digger"
+ },
+ {
+  "id": "4EI8VuxUuIHKfafU72emqz",
+  "year": 2005,
+  "artist": "Mariah Carey",
+  "title": "We Belong Together"
+ },
+ {
+  "id": "1hGy2eLcmC8eKx7qr1tOqx",
+  "year": 2007,
+  "artist": "Sean Kingston",
+  "title": "Beautiful Girls"
+ },
+ {
+  "id": "2bLqfJjuC5syrsgDsZfGmn",
+  "year": 2007,
+  "artist": "Timbaland, Keri Hilson, D.O.E.",
+  "title": "The Way I Are"
+ },
+ {
+  "id": "2kQuhkFX7uSVepCD3h29g5",
+  "year": 2006,
+  "artist": "Akon, Eminem",
+  "title": "Smack That"
+ },
+ {
+  "id": "4v7DCN09hgXkKazefkznDQ",
+  "year": 2004,
+  "artist": "Akon",
+  "title": "Lonely"
+ },
+ {
+  "id": "5Lgcn7u07bHuqbOtXkN62u",
+  "year": 2007,
+  "artist": "Chris Brown",
+  "title": "With You"
+ },
+ {
+  "id": "6brl7bwOHmGFkNw3MBqssT",
+  "year": 2005,
+  "artist": "Ne-Yo",
+  "title": "So Sick"
+ },
+ {
+  "id": "113v1MA9MTShy98uCz37nO",
+  "year": 2007,
+  "artist": "Rihanna, JAŸ-Z",
+  "title": "Umbrella"
+ },
+ {
+  "id": "2VysjemU93ac5oRg4MfYGp",
+  "year": 2007,
+  "artist": "Kanye West",
+  "title": "Stronger"
+ },
+ {
+  "id": "0t2w4jQazlBggyZS4axpnw",
+  "year": 2007,
+  "artist": "Flo Rida, T-Pain",
+  "title": "Low (feat. T-Pain)"
+ },
+ {
+  "id": "5jnxxpX2834SB6LJ0S73Uz",
+  "year": 2008,
+  "artist": "Lil Wayne, Static Major",
+  "title": "Lollipop"
+ },
+ {
+  "id": "1IAzD1muglOxOcPbUHs70R",
+  "year": 2008,
+  "artist": "T.I.",
+  "title": "Whatever You Like"
+ },
+ {
+  "id": "36JWGQRW85mJYLXvnryEzL",
+  "year": 2008,
+  "artist": "Kid Cudi, Crookers",
+  "title": "Day 'N' Nite"
+ },
+ {
+  "id": "2igwFfvr1OAGX9SKDCPBwO",
+  "year": 2009,
+  "artist": "JAŸ-Z, Alicia Keys",
+  "title": "Empire State Of Mind"
+ },
+ {
+  "id": "5vlEg2fT4cFWAqU5QptIpQ",
+  "year": 2009,
+  "artist": "Iyaz",
+  "title": "Replay"
+ },
+ {
+  "id": "7xkQdy0cy5ymoWT7nedvLz",
+  "year": 2009,
+  "artist": "Jason Derulo",
+  "title": "Whatcha Say"
+ },
+ {
+  "id": "1QnvpPFP4Q3FHbDchqWiWy",
+  "year": 2010,
+  "artist": "B.o.B, Hayley Williams",
+  "title": "Airplanes (feat. Hayley Williams of Paramore)"
+ },
+ {
+  "id": "4p2newrzzjPdXIENDqlCCW",
+  "year": 2010,
+  "artist": "Rihanna, Eminem",
+  "title": "Love The Way You Lie - Pt. 2"
+ },
+ {
+  "id": "3hlksXnvbKogFdPbpO9vel",
+  "year": 2010,
+  "artist": "Nicki Minaj",
+  "title": "Super Bass"
+ },
+ {
+  "id": "6NdkIejC39Pcwg9Buw5f2B",
+  "year": 2010,
+  "artist": "Wiz Khalifa",
+  "title": "Black and Yellow"
+ },
+ {
+  "id": "7ehvyx8K9ZRbOofjeUyIic",
+  "year": 2012,
+  "artist": "Frank Ocean",
+  "title": "Thinkin Bout You"
+ },
+ {
+  "id": "7bYZBVrnRfqeaPbhRyEvK3",
+  "year": 2012,
+  "artist": "Macklemore & Ryan Lewis, Macklemore, Ryan Lewis, Wanz",
+  "title": "Thrift Shop (feat. Wanz)"
+ },
+ {
+  "id": "3bidbhpOYeV4knp8AIu8Xn",
+  "year": 2011,
+  "artist": "Macklemore, Ryan Lewis, Macklemore & Ryan Lewis, Ray Dalton",
+  "title": "Can't Hold Us (feat. Ray Dalton)"
+ },
+ {
+  "id": "3VYzbU22BooAROigHHwycs",
+  "year": 2012,
+  "artist": "Kendrick Lamar",
+  "title": "Swimming Pools (Drank) - Extended Version"
+ },
+ {
+  "id": "0n4bITAu0Y0nigrz3MFJMb",
+  "year": 2013,
+  "artist": "Robin Thicke, T.I., Pharrell Williams",
+  "title": "Blurred Lines"
+ },
+ {
+  "id": "3W3KtDwAIg3mAruSpnfG3Q",
+  "year": 2014,
+  "artist": "Iggy Azalea, Charli xcx",
+  "title": "Fancy"
+ },
+ {
+  "id": "3U4isOIWM3VvDubwSI3y7a",
+  "year": 2013,
+  "artist": "John Legend",
+  "title": "All of Me"
+ },
+ {
+  "id": "2JzZzZUQj3Qff7wapcbKjc",
+  "year": 2015,
+  "artist": "Wiz Khalifa, Charlie Puth",
+  "title": "See You Again (feat. Charlie Puth)"
+ },
+ {
+  "id": "2cPQLmptPM73agMHvCy47a",
+  "year": 2015,
+  "artist": "Fetty Wap",
+  "title": "Trap Queen"
+ },
+ {
+  "id": "0wwPcA6wtMf6HUMpIRdeP7",
+  "year": 2015,
+  "artist": "Drake",
+  "title": "Hotline Bling"
+ },
+ {
+  "id": "22VdIZQfgXJea34mQxlt81",
+  "year": 2015,
+  "artist": "The Weeknd",
+  "title": "Can't Feel My Face"
+ },
+ {
+  "id": "1zi7xx7UVEFkmKfv06H8x0",
+  "year": 2016,
+  "artist": "Drake, Wizkid, Kyla",
+  "title": "One Dance"
+ },
+ {
+  "id": "275a9yzwGB6ncAW4SxY7q3",
+  "year": 2015,
+  "artist": "Desiigner",
+  "title": "Panda"
+ },
+ {
+  "id": "6fujklziTHa8uoM5OQSfIo",
+  "year": 2016,
+  "artist": "Rae Sremmurd, Gucci Mane",
+  "title": "Black Beatles"
+ },
+ {
+  "id": "2gFvRmQiWg9fN9i74Q0aiw",
+  "year": 2016,
+  "artist": "Bruno Mars",
+  "title": "24K Magic"
+ },
+ {
+  "id": "131OLY5J8XyfGuSjXRiTRM",
+  "year": 2017,
+  "artist": "Kendrick Lamar",
+  "title": "HUMBLE."
+ },
+ {
+  "id": "0e7ipj03S05BNilyu5bRzt",
+  "year": 2017,
+  "artist": "Post Malone, 21 Savage",
+  "title": "rockstar (feat. 21 Savage)"
+ },
+ {
+  "id": "2771LMNxwf62FTAdpJMQfM",
+  "year": 2017,
+  "artist": "Cardi B",
+  "title": "Bodak Yellow"
+ },
+ {
+  "id": "3B54sVLJ402zGa6Xm4YGNe",
+  "year": 2017,
+  "artist": "French Montana, Swae Lee",
+  "title": "Unforgettable"
+ },
+ {
+  "id": "0b9oOr2ZgvyQu88wzixux9",
+  "year": 2018,
+  "artist": "Childish Gambino",
+  "title": "This Is America"
+ },
+ {
+  "id": "6DCZcSspjsKoFjzjrWoCdn",
+  "year": 2018,
+  "artist": "Drake",
+  "title": "God's Plan"
+ },
+ {
+  "id": "285pBltuF7vW8TeWk8hdRR",
+  "year": 2017,
+  "artist": "Juice WRLD",
+  "title": "Lucid Dreams"
+ },
+ {
+  "id": "2xLMifQCjDGFmkHkpNLD9h",
+  "year": 2018,
+  "artist": "Travis Scott",
+  "title": "SICKO MODE"
+ },
+ {
+  "id": "3KkXRkHbMCARz0aVfEt68P",
+  "year": 2018,
+  "artist": "Post Malone, Swae Lee",
+  "title": "Sunflower - Spider-Man: Into the Spider-Verse"
+ },
+ {
+  "id": "0F7FA14euOIX8KcbEturGH",
+  "year": 2018,
+  "artist": "Lil Nas X",
+  "title": "Old Town Road"
+ },
+ {
+  "id": "3HWzoMvoF3TQfYg4UPszDq",
+  "year": 2017,
+  "artist": "Lizzo",
+  "title": "Truth Hurts"
+ },
+ {
+  "id": "7ytR5pFWmSjzHJIeQkgog4",
+  "year": 2020,
+  "artist": "DaBaby, Roddy Ricch",
+  "title": "ROCKSTAR (feat. Roddy Ricch)"
+ },
+ {
+  "id": "0nbXyq5TXYPCO7pr3N8S4I",
+  "year": 2019,
+  "artist": "Roddy Ricch",
+  "title": "The Box"
+ },
+ {
+  "id": "051wt8AyLFgYnVuberd3vO",
+  "year": 2020,
+  "artist": "Cardi B, Megan Thee Stallion",
+  "title": "WAP (feat. Megan Thee Stallion)"
+ },
+ {
+  "id": "3Dv1eDb0MEgF93GpLXlucZ",
+  "year": 2019,
+  "artist": "Doja Cat",
+  "title": "Say So"
+ },
+ {
+  "id": "6Nth4LOPIqBNe7OKzXWeoK",
+  "year": 2020,
+  "artist": "Megan Thee Stallion",
+  "title": "Savage"
+ },
+ {
+  "id": "4jPy3l0RUwlUI9T5XHBW2m",
+  "year": 2020,
+  "artist": "24kGoldn, iann dior",
+  "title": "Mood (feat. iann dior)"
+ },
+ {
+  "id": "1jaTQ3nqY3oAAYyCTbIvnM",
+  "year": 2020,
+  "artist": "Jack Harlow",
+  "title": "WHATS POPPIN"
+ },
+ {
+  "id": "32L05FkUrYfVlc0IwJ45ld",
+  "year": 2021,
+  "artist": "Lil Nas X",
+  "title": "MONTERO (Call Me By Your Name)"
+ },
+ {
+  "id": "47362Yh7VtOwx9jSpNssds",
+  "year": 2021,
+  "artist": "Doja Cat, SZA",
+  "title": "Kiss Me More (feat. SZA)"
+ },
+ {
+  "id": "4SaGaLbcshvQ4admgCkYdP",
+  "year": 2021,
+  "artist": "Bruno Mars, Anderson .Paak, Silk Sonic",
+  "title": "Leave The Door Open"
+ },
+ {
+  "id": "3os9JEuXCDI2u8uoKi0xPY",
+  "year": 2022,
+  "artist": "Jack Harlow",
+  "title": "First Class"
+ },
+ {
+  "id": "4C6Uex2ILwJi9sZXRdmqXp",
+  "year": 2022,
+  "artist": "Nicki Minaj",
+  "title": "Super Freaky Girl"
+ },
+ {
+  "id": "3OHfY25tqY28d16oZczHc8",
+  "year": 2022,
+  "artist": "SZA",
+  "title": "Kill Bill"
+ },
+ {
+  "id": "2IGMVunIBsBLtEQyoI1Mu7",
+  "year": 2023,
+  "artist": "Doja Cat",
+  "title": "Paint The Town Red"
+ },
+ {
+  "id": "5aIVCx5tnk0ntmdiinnYvw",
+  "year": 2023,
+  "artist": "Tyla",
+  "title": "Water"
+ },
+ {
+  "id": "6ZWalyzfVcNCc1XwKnnyyn",
+  "year": 2024,
+  "artist": "Kendrick Lamar",
+  "title": "Not Like Us"
+ }
+]

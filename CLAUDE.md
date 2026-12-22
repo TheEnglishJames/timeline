@@ -41,6 +41,8 @@ Private, non-commercial music party game for friends. Never use the name, logo o
 
 - Playlist library (2026-12-21, `web/common.js` `setupLibrary`): setup screen shows cards for bundled decks (`decks/decks.json`) + playlists imported in the app (`localStorage` `library` = `[{pid,name,songs,added}]`, selection in `libsel`; old `userdecks` migrates once). Select several -> merged, deduped by track id, name "A + B". Live song total + small-pool warning (< teams x win x 2). Same playlist id re-imported = replaced; name clash gets " (2)". Delete with confirm; no rename/re-sync. Untested on real devices. Live at `https://theenglishjames.github.io/timeline/web/`.
 
+- Standard decks (2026-12-22): song lists in `data/lists/*.txt`; `python src/find_tracks.py <lists>` -> CSV, `python src/fix_years.py --csv <csv>`, then `make_cards.write_deck(read_songs(csv), "web/decks/<name>.json")`. 7 built; Rock & indie, Sing-along anthems, Summer hits pending (Spotify search returned a ~24 h rate limit). `default.json` removed, resume screen added. Deployed; resume screen and new decks untested in a browser or on devices.
+
 ## Open items
 - Real-device test on Android and iOS of the new Year Drop design (metro line with many cards, year picker, route map): scan (jsQR fallback on iOS), audio start tap, lock-screen masking, resume mid-turn, 8-team layout, Skip token flow.
 - Review the 7 flagged songs; add corrections to `data/overrides.csv`.

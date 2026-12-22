@@ -23,12 +23,20 @@ def mb_get(path, **params):
     global _last
     for attempt in range(6):  # MB's global limiter 503s often; spec said once, in practice needs more
         time.sleep(max(0, _last + 1.05 - time.monotonic()))
-        r = requests.get(MB + path, params={**params, "fmt": "json"}, headers=HEADERS, timeout=30)
-        _last = time.monotonic()
-        if r.status_code == 503 and attempt < 5:
+        try:
+            r = requests.get(MB + path, params={**params, "fmt": "json"}, headers=HEADERS, timeout=30)
+        except requests.RequestException:
+            if attempt == 5:
+                raise
             time.sleep(2)
             continue
-        if r.status_code == 404:  # unknown ISRC
+        finally:
+            _last = time.monotonic()
+        if r.status_code >= 500 and attempt < 5:
+            time.sleep(3 * (attempt + 1))
+            continue
+        # unknown ISRC, or MB keeps failing: no result; an empty musicbrainz_year is retried on the next run
+        if r.status_code == 404 or r.status_code >= 500:
             return {}
         r.raise_for_status()
         return r.json()
